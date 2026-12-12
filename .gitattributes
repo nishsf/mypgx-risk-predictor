@@ -1,0 +1,18 @@
+# Normalise all text to LF in the repository and in the working tree.
+#
+# This matters beyond tidiness: Phase 9's reproducibility proof asserts that the
+# SHA-256 of every output table is identical across two runs, and the disclaimer
+# must be byte-identical between docs/disclaimer.md, the README, the API
+# response and the Streamlit component. Platform-dependent line endings would
+# break both claims.
+* text=auto eol=lf
+
+# Binary / already-compressed formats: never touch.
+*.parquet  binary
+*.duckdb   binary
+*.joblib   binary
+*.png      binary
+*.jpg      binary
+*.pdf      binary
+*.xlsx     binary
+*.zip      binary

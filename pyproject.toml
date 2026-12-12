@@ -1,0 +1,118 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mypgx-risk-predictor"
+version = "0.1.0"
+description = "Population pharmacogenomic drug-incompatibility risk analytics for Malaysia's multi-ethnic population."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "MyPGx Risk Predictor contributors" }]
+keywords = ["pharmacogenomics", "bioinformatics", "public-health", "malaysia"]
+
+[project.scripts]
+mypgx = "mypgx.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mypgx = ["py.typed"]
+
+# -----------------------------------------------------------------------------
+# ruff
+# -----------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "ARG",  # unused arguments
+    "PTH",  # prefer pathlib
+    "NPY",  # numpy-specific rules (incl. legacy np.random)
+    "RUF",
+]
+ignore = [
+    "E501",    # line length is enforced by the formatter
+    "B008",    # FastAPI/typer idiom: callables in argument defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG001", "ARG002"]
+"app/*" = ["E402"]          # Streamlit pages set page config before imports
+
+[tool.ruff.lint.isort]
+known-first-party = ["mypgx"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# -----------------------------------------------------------------------------
+# mypy
+# -----------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "src"
+packages = ["mypgx"]
+strict = false
+warn_return_any = true
+# The ignore_missing_imports overrides below cover the full declared stack,
+# including libraries only imported by later phases, so "unused section" notes
+# would otherwise be emitted on every run until the project is complete.
+warn_unused_configs = false
+warn_redundant_casts = true
+warn_unused_ignores = false
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+check_untyped_defs = true
+show_error_codes = true
+pretty = true
+
+[[tool.mypy.overrides]]
+module = [
+    "pandas.*", "polars.*", "pyarrow.*", "duckdb.*", "scipy.*", "statsmodels.*",
+    "sklearn.*", "lightgbm.*", "xgboost.*", "shap.*", "pandera.*", "plotly.*",
+    "streamlit.*", "joblib.*", "yaml.*", "typer.*",
+]
+ignore_missing_imports = true
+
+# -----------------------------------------------------------------------------
+# pytest
+# -----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "real_data: requires the manual downloads in data/raw (skipped in sample mode)",
+    "slow: full-size simulation or training run",
+]
+filterwarnings = ["error::DeprecationWarning:mypgx.*"]
+
+[tool.coverage.run]
+source = ["src/mypgx"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

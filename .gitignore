@@ -1,0 +1,48 @@
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# --- Tooling caches ----------------------------------------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- Environment --------------------------------------------------------------
+.env
+.env.local
+
+# --- Editors / OS --------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Data ----------------------------------------------------------------------
+# Manual downloads and derived artifacts are NOT committed. data/sample/ and
+# data/seed/ ARE committed so a fresh clone runs end to end with zero downloads.
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/README.md
+data/processed/*
+!data/processed/.gitkeep
+
+# --- Generated outputs ----------------------------------------------------------
+outputs/figures/*
+outputs/tables/*
+outputs/models/*
+outputs/reports/*
+!outputs/**/.gitkeep
+
+# --- Notebooks -------------------------------------------------------------------
+.ipynb_checkpoints/

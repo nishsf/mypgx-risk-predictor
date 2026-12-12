@@ -1,0 +1,133 @@
+# =============================================================================
+# MyPGx Risk Predictor — single source of truth for all parameters.
+#
+# Ground rule: no magic numbers in function bodies. Every path, cohort size,
+# iteration count, severity weight, gene list and hyperparameter lives here and
+# is read through src/mypgx/config.py.
+# =============================================================================
+
+project:
+  name: mypgx-risk-predictor
+  version: 0.1.0
+  # Global reproducibility seed. Threaded explicitly through every numpy
+  # Generator, scikit-learn estimator, LightGBM and XGBoost booster.
+  # Two runs of the same command on the same inputs must be byte-identical.
+  random_seed: 42
+
+paths:
+  data_raw: data/raw                      # manual downloads (gitignored)
+  data_seed: data/seed                    # committed curated seed tables
+  data_sample: data/sample                # committed synthetic stand-ins
+  data_processed: data/processed          # Parquet + DuckDB (gitignored)
+  data_external: data/external            # NCD prevalence, ethnic demography
+  duckdb: data/processed/mypgx.duckdb     # single-file warehouse
+  outputs: outputs
+  figures: outputs/figures
+  tables: outputs/tables
+  models: outputs/models
+  reports: outputs/reports
+
+# "sample" -> ETL reads data/sample (synthetic, committed, zero downloads).
+# "real"   -> ETL reads data/raw (requires the manual downloads in
+#             data/raw/README.md; check-data exits 1 if they are absent).
+data_mode: sample
+
+cohorts:
+  malaysian: [malay, chinese, indian]
+  reference: [european]
+  # Malaysian ethnic population shares, used ONLY for weighted national
+  # aggregates (Phase 6 priority index).
+  # SOURCE REQUIRED: fill from the DOSM census
+  # (https://open.dosm.gov.my). Left null deliberately — weighted_national_risk
+  # raises naming this key rather than assuming equal shares.
+  population_shares:
+    malay: null
+    chinese: null
+    indian: null
+
+simulation:
+  n_patients_per_cohort: 100000   # synthetic patients drawn per cohort
+  n_bootstrap: 1000               # bootstrap iterations for 95% CIs
+  ci_level: 0.95                  # percentile bootstrap confidence level
+  hwe_mode: autosomal             # HLA loci use carrier status — see risk_models
+
+  # Per-gene genetic risk model. NEVER hard-code these in function bodies.
+  #   recessive            -> q^2            (homozygous variant only)
+  #   dominant_carrier     -> 2pq + q^2      (one copy is sufficient: HLA-B)
+  #   additive_intermediate-> q^2 + w * 2pq  (dose-response: CYP2C19-style)
+  risk_models:
+    CYP2C19: additive_intermediate
+    CYP2C9: additive_intermediate
+    VKORC1: additive_intermediate
+    SLCO1B1: additive_intermediate
+    HLA-B: dominant_carrier
+  # Weight applied to heterozygotes under additive_intermediate. 0.5 encodes
+  # "intermediate metabolisers carry roughly half the actionable risk of poor
+  # metabolisers". An explicit modelling choice — see docs/assumptions.md.
+  intermediate_weight: 0.5
+
+genes:
+  - CYP2C19
+  - CYP2C9
+  - VKORC1
+  - SLCO1B1
+  - HLA-B
+
+evidence:
+  # Rows meeting either list are flagged is_primary_evidence = True.
+  # Simulations use primary evidence only; the ML layer uses all levels
+  # because it needs the low-evidence rows as its negative class.
+  pharmgkb_levels_primary: ["1A", "1B", "2A", "2B"]
+  cpic_levels_primary: ["A", "B"]
+
+polypharmacy:
+  regimen_size_range: [3, 5]
+  # joint_from_cohort: count each synthetic patient at most once across drugs
+  # sharing a gene. The closed-form product is kept only as a naive comparison
+  # column so the app can show the size of the correlation correction.
+  shared_gene_method: joint_from_cohort
+
+modeling:
+  target: clinical_actionable
+  cv_folds: 5
+  cv_repeats: 2
+  calibration: isotonic
+  models: [logistic_regression, random_forest, lightgbm, xgboost]
+  # PR-AUC leads because the actionable class is the minority.
+  primary_metric: pr_auc
+  # Folds are grouped by this column so one gene cannot appear in both train
+  # and test — otherwise the model just memorises "HLA-B is actionable".
+  cv_group_column: gene
+
+policy:
+  # Clinical severity weights W_sev on a 1-5 ordinal scale.
+  # These are an explicit modelling choice, not a measured quantity. The
+  # +-25% sensitivity analysis in Phase 6 is part of the result.
+  # Documented in docs/assumptions.md.
+  severity_weights:
+    sjs_ten: 5.0
+    major_bleeding: 4.5
+    thrombotic_event: 4.0
+    myopathy_rhabdomyolysis: 3.5
+    therapeutic_failure: 2.5
+    altered_clearance: 2.0
+  normalize_index: true        # min-max scale the final index to 0-100
+  # Perturbation applied to every severity weight in the rank-stability check.
+  weight_perturbation: 0.25
+  # Malaysian adult population used for estimated affected patient counts.
+  # SOURCE REQUIRED: DOSM. Null until sourced — no guessed denominator.
+  adult_population: null
+
+api:
+  host: 127.0.0.1
+  port: 8000
+  # CORS is restricted to localhost by default; override via .env.
+  cors_origins: ["http://localhost:8501", "http://127.0.0.1:8501"]
+
+app:
+  port: 8501
+  # When true the Streamlit app calls the FastAPI service instead of reading
+  # data/processed and outputs directly. Both paths are demonstrable.
+  use_api: false
+
+disclaimer_path: docs/disclaimer.md
