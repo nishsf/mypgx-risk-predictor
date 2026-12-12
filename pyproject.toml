@@ -53,6 +53,12 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ARG001", "ARG002"]
+# These two files deliberately contain non-ASCII lookalike characters -- the
+# non-breaking space, thin space, soft hyphen, figure dash and full-width Latin
+# letters that real source files carry. Normalising them away is the behaviour
+# under test, so RUF001's "did you mean the ASCII one?" is exactly backwards.
+"src/mypgx/etl/normalize_drugs.py" = ["RUF001"]
+"tests/test_etl_normalize.py" = ["RUF001"]
 "app/*" = ["E402"]          # Streamlit pages set page config before imports
 
 [tool.ruff.lint.isort]

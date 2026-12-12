@@ -21,6 +21,7 @@ from typing import Annotated
 import typer
 
 from mypgx.config import Config, load_config, set_global_seed
+from mypgx.etl.build_warehouse import build as build_warehouse
 from mypgx.etl.download_check import check_inputs
 from mypgx.logging_utils import get_logger
 
@@ -185,9 +186,23 @@ def check_data(
 
 @app.command()
 def etl(config: ConfigOption = "config.yaml") -> None:
-    """Build the Parquet + DuckDB warehouse from the input files (Phase 2)."""
-    _bootstrap(config)
-    _not_yet("etl", 2)
+    """Build the Parquet + DuckDB warehouse from the input files.
+
+    Idempotent: re-running on unchanged inputs rewrites byte-identical Parquet.
+    """
+    cfg = _bootstrap(config)
+    counts = build_warehouse(cfg)
+    elapsed = counts.pop("_elapsed_ms", 0)
+
+    width = max(len(name) for name in counts) + 2
+    typer.echo(f"{'TABLE':<{width}}{'ROWS':>10}")
+    typer.echo("-" * (width + 10))
+    for name, rows in counts.items():
+        typer.echo(f"{name:<{width}}{rows:>10,}")
+    typer.echo(f"{'TOTAL':<{width}}{sum(counts.values()):>10,}")
+    typer.echo(f"\nWarehouse: {cfg.path('duckdb')}")
+    typer.echo(f"Parquet:   {cfg.path('data_processed')}")
+    typer.secho(f"etl: OK in {elapsed / 1000:.2f}s", fg=typer.colors.GREEN, bold=True)
 
 
 @app.command()
