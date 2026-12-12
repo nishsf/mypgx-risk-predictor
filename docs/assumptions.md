@@ -38,6 +38,65 @@ via the config hash.
 source rather than assuming equal ethnic shares or a plausible denominator.
 A guessed denominator would be fabricated data presented as real.
 
+## Phase 1 — inputs, schemas and the synthetic sample dataset
+
+### A1.1 The seed table is normalised to one row per drug–gene pair
+
+`data/seed/seed_gene_drug_pairs.csv` holds **seven** rows for six drugs, because
+warfarin acts through both `VKORC1` (pharmacodynamic sensitivity) and `CYP2C9`
+(clearance). The alternative — one row per drug with a multi-valued gene column —
+would have made it impossible for Phase 4 to resolve a drug to its gene(s) by a
+join, which is exactly what the polypharmacy engine does when it partitions a
+regimen into gene groups.
+
+**MODELLING ASSUMPTION:** the two warfarin rows are *not* independent risks to be
+multiplied. Phase 4 treats warfarin as a single multi-gene group whose risk comes
+empirically from the simulated cohort.
+
+### A1.2 CPIC spreadsheets are converted to CSV by hand
+
+CPIC publishes allele definition and frequency tables as XLSX. `data/raw/README.md`
+documents a manual export-to-CSV step rather than adding a spreadsheet reader.
+The conservative reason: every input to the pipeline is then plain text, so it is
+diffable, hashable and reviewable, and a silent change to a hidden sheet or a
+merged cell cannot alter a result unnoticed.
+
+### A1.3 PharmGKB column headers are assumed, and the assumption is checked
+
+The raw-source schemas encode PharmGKB's and CPIC's own column headers as
+`alias=` values. These headers are revised from time to time, and this project
+cannot verify them without a download. The schemas are therefore **non-strict**
+(extra columns are fine) but **fail loudly on a renamed column**, so header drift
+surfaces at `mypgx check-data` rather than as silently empty results three stages
+later. The README instructs the human to update the `alias=` values, never to
+rename the downloaded file's headers.
+
+### A1.4 ATC codes are transcribed; RxNorm CUIs are omitted
+
+`data/seed/drug_synonyms.csv` carries WHO ATC codes transcribed by hand, every
+row flagged `needs_verification = true` and reported by `check-data`. `rxnorm_cui`
+is left empty rather than guessed: a plausible-looking identifier that resolves
+to the wrong drug is worse than a missing one.
+
+### A1.5 Nullable dtypes are used for every provenance flag
+
+`is_imputed`, `is_primary_evidence` and the other boolean provenance flags use
+pandas' nullable `BOOL` dtype rather than numpy `bool`. With `coerce = True`, a
+numpy `bool` column coerces a missing value silently to `False` — which for
+`is_imputed` would turn "provenance unknown" into "this is a real, non-imputed
+measurement". The nullable dtype keeps the null as `pd.NA`, where the column's
+`nullable=False` rejects it. This is defended by
+`test_null_provenance_is_rejected`.
+
+### A1.6 Synthetic frequencies are directionally plausible but meaningless
+
+Sample-mode frequencies were authored so that Southeast Asian loss-of-function
+burden exceeds the European reference, which makes the charts legible. **No
+sample value is a measurement of any real population.** Their `source_url` is a
+deliberately non-resolving `example.invalid` address so a synthetic row can never
+be mistaken for a cited one, and `check-data` fails outright if a sample-mode
+frequency file claims a real source.
+
 ---
 
-*Assumptions for Phases 1-10 are appended to this file as those phases land.*
+*Assumptions for Phases 2-10 are appended to this file as those phases land.*

@@ -1,0 +1,9 @@
+gene,allele,population_group,frequency,sample_size_2n,source,source_url,retrieved_date,is_imputed
+VKORC1,-1639A,East Asian,0.890000,2154,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+VKORC1,-1639A,South Asian,0.140000,3174,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+VKORC1,-1639A,European,0.390000,5556,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+VKORC1,-1639A,African American/Afro-Caribbean,0.110000,1840,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+VKORC1,-1639A,Latino,0.440000,5678,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+VKORC1,-1639A,Near Eastern,0.370000,1544,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+VKORC1,-1639A,Oceanian,0.520000,2060,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+VKORC1,-1639A,Sub-Saharan African,0.080000,5030,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

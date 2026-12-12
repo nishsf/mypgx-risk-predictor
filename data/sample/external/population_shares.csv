@@ -1,0 +1,4 @@
+population,share,population_count,reference_year,source,source_url,retrieved_date,is_imputed
+malay,0.5800,19200000,2024,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+chinese,0.2270,7510000,2024,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+indian,0.0660,2180000,2024,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

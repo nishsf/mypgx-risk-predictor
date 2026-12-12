@@ -1,0 +1,3 @@
+gene,allele,rsid,allele_function,activity_value,source,retrieved_date,is_imputed
+SLCO1B1,*1,,normal,1.0,SYNTHETIC_SAMPLE,2026-12-13,true
+SLCO1B1,*5,rs4149056,decreased,0.5,SYNTHETIC_SAMPLE,2026-12-13,true

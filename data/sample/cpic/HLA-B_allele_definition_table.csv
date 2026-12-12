@@ -1,0 +1,4 @@
+gene,allele,rsid,allele_function,activity_value,source,retrieved_date,is_imputed
+HLA-B,B*15:02,,unknown,,SYNTHETIC_SAMPLE,2026-12-13,true
+HLA-B,B*58:01,,unknown,,SYNTHETIC_SAMPLE,2026-12-13,true
+HLA-B,B*57:01,,unknown,,SYNTHETIC_SAMPLE,2026-12-13,true

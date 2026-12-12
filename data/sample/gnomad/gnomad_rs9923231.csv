@@ -1,0 +1,7 @@
+variant_id,rsid,gene,genetic_ancestry_group,allele_count,allele_number,allele_frequency,source,source_url,retrieved_date,is_imputed
+SYN-VKORC1-rs9923231,rs9923231,VKORC1,eas,52214,58602,0.891000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-VKORC1-rs9923231,rs9923231,VKORC1,sas,3287,23649,0.139000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-VKORC1-rs9923231,rs9923231,VKORC1,nfe,5757,14875,0.387000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-VKORC1-rs9923231,rs9923231,VKORC1,afr,3608,33406,0.108000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-VKORC1-rs9923231,rs9923231,VKORC1,amr,15186,34435,0.441000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-VKORC1-rs9923231,rs9923231,VKORC1,mid,15798,42468,0.372000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

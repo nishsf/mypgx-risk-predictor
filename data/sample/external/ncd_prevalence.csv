@@ -1,0 +1,45 @@
+indication,population,prevalence,age_band,source,source_url,retrieved_date,reference_year,is_imputed
+ischaemic heart disease,national,0.0620,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+ischaemic heart disease,malay,0.0595,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+ischaemic heart disease,chinese,0.0651,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+ischaemic heart disease,indian,0.0732,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+atrial fibrillation,national,0.0130,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+atrial fibrillation,malay,0.0125,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+atrial fibrillation,chinese,0.0137,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+atrial fibrillation,indian,0.0153,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+venous thromboembolism,national,0.0040,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+venous thromboembolism,malay,0.0038,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+venous thromboembolism,chinese,0.0042,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+venous thromboembolism,indian,0.0047,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gout,national,0.0290,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gout,malay,0.0278,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gout,chinese,0.0305,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gout,indian,0.0342,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+epilepsy,national,0.0080,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+epilepsy,malay,0.0077,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+epilepsy,chinese,0.0084,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+epilepsy,indian,0.0094,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+neuropathic pain,national,0.0210,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+neuropathic pain,malay,0.0202,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+neuropathic pain,chinese,0.0221,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+neuropathic pain,indian,0.0248,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gastro-oesophageal reflux disease,national,0.1370,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gastro-oesophageal reflux disease,malay,0.1315,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gastro-oesophageal reflux disease,chinese,0.1439,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+gastro-oesophageal reflux disease,indian,0.1617,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+peptic ulcer,national,0.0340,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+peptic ulcer,malay,0.0326,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+peptic ulcer,chinese,0.0357,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+peptic ulcer,indian,0.0401,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypercholesterolaemia,national,0.3820,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypercholesterolaemia,malay,0.3667,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypercholesterolaemia,chinese,0.4011,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypercholesterolaemia,indian,0.4508,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+type 2 diabetes mellitus,national,0.1540,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+type 2 diabetes mellitus,malay,0.1478,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+type 2 diabetes mellitus,chinese,0.1617,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+type 2 diabetes mellitus,indian,0.1817,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypertension,national,0.2990,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypertension,malay,0.2870,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypertension,chinese,0.3140,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true
+hypertension,indian,0.3528,adults_18plus,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,2024,true

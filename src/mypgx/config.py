@@ -295,6 +295,25 @@ class Config:
         return self.path("data_raw") if self.data_mode == "real" else self.path("data_sample")
 
     @property
+    def external_dir(self) -> Path:
+        """Directory holding NCD prevalence and demography tables.
+
+        ``data/external`` in real mode (these are small, public, citable tables
+        that are committed once sourced); ``data/sample/external`` in sample
+        mode, where they are synthetic.
+        """
+        if self.data_mode == "real":
+            return self.path("data_external")
+        external = self.input_dir / "external"
+        external.mkdir(parents=True, exist_ok=True)
+        return external
+
+    @property
+    def seed_dir(self) -> Path:
+        """Directory holding the committed curated seed tables, in both modes."""
+        return self.path("data_seed")
+
+    @property
     def genes(self) -> list[str]:
         """Pharmacogenes carried through the frequency and simulation layers."""
         return [str(gene) for gene in self.get("genes")]

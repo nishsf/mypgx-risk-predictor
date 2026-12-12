@@ -1,0 +1,7 @@
+variant_id,rsid,gene,genetic_ancestry_group,allele_count,allele_number,allele_frequency,source,source_url,retrieved_date,is_imputed
+SYN-CYP2C9-rs1057910,rs1057910,CYP2C9,eas,1070,30559,0.035000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-CYP2C9-rs1057910,rs1057910,CYP2C9,sas,1617,14435,0.112000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-CYP2C9-rs1057910,rs1057910,CYP2C9,nfe,2700,37498,0.072000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-CYP2C9-rs1057910,rs1057910,CYP2C9,afr,619,56233,0.011000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-CYP2C9-rs1057910,rs1057910,CYP2C9,amr,561,12205,0.046000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-CYP2C9-rs1057910,rs1057910,CYP2C9,mid,1892,28674,0.066000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

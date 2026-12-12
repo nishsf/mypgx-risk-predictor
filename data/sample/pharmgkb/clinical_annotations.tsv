@@ -1,0 +1,107 @@
+Clinical Annotation ID	Variant/Haplotypes	Gene	Level of Evidence	Phenotype Category	PMID Count	Evidence Count	Drug(s)	Phenotype(s)	URL	source	retrieved_date	is_imputed
+SYN0000001	CYP2C19*2	CYP2C19	1A	Efficacy	21	24	clopidogrel	altered response to clopidogrel	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000002	CYP2C19*3	CYP2C19	1A	Dosage	45	46	clopidogrel	altered response to clopidogrel	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000003	CYP2C19*17	CYP2C19	1B	Metabolism/PK	36	39	clopidogrel	altered response to clopidogrel	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000004	CYP2C19*2	CYP2C19	1A	Other	21	23	omeprazole	altered response to omeprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000005	CYP2C19*3	CYP2C19	1A	Toxicity	26	26	omeprazole	severe adverse reaction to omeprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000006	CYP2C19*17	CYP2C19	1B	Efficacy	40	43	omeprazole	altered response to omeprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000007	CYP2C19*2	CYP2C19	2B	Dosage	6	9	esomeprazole	altered response to esomeprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000008	CYP2C19*3	CYP2C19	3	Metabolism/PK	6	9	esomeprazole	altered response to esomeprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000009	CYP2C19*17	CYP2C19	3	Other	5	5	esomeprazole	altered response to esomeprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000010	CYP2C19*2	CYP2C19	4	Toxicity	7	8	lansoprazole	severe adverse reaction to lansoprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000011	CYP2C19*3	CYP2C19	4	Efficacy	5	6	lansoprazole	altered response to lansoprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000012	CYP2C19*17	CYP2C19	2A	Dosage	2	5	lansoprazole	altered response to lansoprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000013	CYP2C19*2	CYP2C19	2B	Metabolism/PK	7	9	pantoprazole	altered response to pantoprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000014	CYP2C19*3	CYP2C19	3	Other	4	7	pantoprazole	altered response to pantoprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000015	CYP2C19*17	CYP2C19	3	Toxicity	5	6	pantoprazole	severe adverse reaction to pantoprazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000016	CYP2C19*2	CYP2C19	4	Efficacy	4	4	voriconazole	altered response to voriconazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000017	CYP2C19*3	CYP2C19	4	Dosage	1	3	voriconazole	altered response to voriconazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000018	CYP2C19*17	CYP2C19	2A	Metabolism/PK	8	8	voriconazole	altered response to voriconazole	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000019	CYP2C19*2	CYP2C19	2B	Other	7	10	citalopram	altered response to citalopram	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000020	CYP2C19*3	CYP2C19	3	Toxicity	3	5	citalopram	severe adverse reaction to citalopram	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000021	CYP2C19*17	CYP2C19	3	Efficacy	2	5	citalopram	altered response to citalopram	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000022	CYP2C19*2	CYP2C19	4	Dosage	6	7	sertraline	altered response to sertraline	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000023	CYP2C19*3	CYP2C19	4	Metabolism/PK	1	4	sertraline	altered response to sertraline	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000024	CYP2C19*17	CYP2C19	2A	Other	4	7	sertraline	altered response to sertraline	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000025	CYP2C9*2	CYP2C9	1A	Toxicity	46	49	warfarin	severe adverse reaction to warfarin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000026	CYP2C9*3	CYP2C9	1A	Efficacy	49	49	warfarin	altered response to warfarin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000027	CYP2C9*2	CYP2C9	3	Dosage	3	4	phenytoin	altered response to phenytoin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000028	CYP2C9*3	CYP2C9	4	Metabolism/PK	4	4	phenytoin	altered response to phenytoin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000029	CYP2C9*2	CYP2C9	4	Other	5	5	celecoxib	altered response to celecoxib	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000030	CYP2C9*3	CYP2C9	2A	Toxicity	6	8	celecoxib	severe adverse reaction to celecoxib	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000031	CYP2C9*2	CYP2C9	2B	Efficacy	8	10	ibuprofen	altered response to ibuprofen	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000032	CYP2C9*3	CYP2C9	3	Dosage	3	6	ibuprofen	altered response to ibuprofen	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000033	CYP2C9*2	CYP2C9	3	Metabolism/PK	4	5	losartan	altered response to losartan	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000034	CYP2C9*3	CYP2C9	4	Other	8	9	losartan	altered response to losartan	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000035	rs9923231	VKORC1	1A	Toxicity	21	22	warfarin	severe adverse reaction to warfarin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000036	rs9923231	VKORC1	2A	Efficacy	7	7	acenocoumarol	altered response to acenocoumarol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000037	SLCO1B1*5	SLCO1B1	1A	Dosage	37	37	simvastatin	altered response to simvastatin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000038	SLCO1B1*5	SLCO1B1	3	Metabolism/PK	6	7	atorvastatin	altered response to atorvastatin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000039	SLCO1B1*5	SLCO1B1	3	Other	3	3	rosuvastatin	altered response to rosuvastatin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000040	SLCO1B1*5	SLCO1B1	4	Toxicity	5	7	methotrexate	severe adverse reaction to methotrexate	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000041	HLA-B*15:02	HLA-B	1A	Toxicity	57	58	allopurinol	severe adverse reaction to allopurinol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000042	HLA-B*58:01	HLA-B	1B	Toxicity	24	27	allopurinol	severe adverse reaction to allopurinol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000043	HLA-B*57:01	HLA-B	1A	Toxicity	44	46	allopurinol	severe adverse reaction to allopurinol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000044	HLA-B*15:02	HLA-B	1A	Toxicity	22	23	carbamazepine	severe adverse reaction to carbamazepine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000045	HLA-B*58:01	HLA-B	1B	Toxicity	50	53	carbamazepine	severe adverse reaction to carbamazepine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000046	HLA-B*57:01	HLA-B	1A	Toxicity	36	39	carbamazepine	severe adverse reaction to carbamazepine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000047	HLA-B*15:02	HLA-B	1A	Toxicity	53	54	abacavir	severe adverse reaction to abacavir	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000048	HLA-B*58:01	HLA-B	1B	Toxicity	55	56	abacavir	severe adverse reaction to abacavir	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000049	HLA-B*57:01	HLA-B	1A	Toxicity	28	30	abacavir	severe adverse reaction to abacavir	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000050	HLA-B*15:02	HLA-B	1A	Toxicity	44	44	phenytoin	severe adverse reaction to phenytoin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000051	HLA-B*58:01	HLA-B	1B	Toxicity	52	52	phenytoin	severe adverse reaction to phenytoin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000052	HLA-B*57:01	HLA-B	1A	Toxicity	51	51	phenytoin	severe adverse reaction to phenytoin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000053	HLA-B*15:02	HLA-B	4	Toxicity	7	10	oxcarbazepine	severe adverse reaction to oxcarbazepine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000054	HLA-B*58:01	HLA-B	2A	Toxicity	7	9	oxcarbazepine	severe adverse reaction to oxcarbazepine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000055	HLA-B*57:01	HLA-B	2B	Toxicity	4	6	oxcarbazepine	severe adverse reaction to oxcarbazepine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000056	HLA-B*15:02	HLA-B	3	Toxicity	3	6	dapsone	severe adverse reaction to dapsone	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000057	HLA-B*58:01	HLA-B	3	Toxicity	5	6	dapsone	severe adverse reaction to dapsone	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000058	HLA-B*57:01	HLA-B	4	Toxicity	5	7	dapsone	severe adverse reaction to dapsone	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000059	CYP2D6*4	CYP2D6	1A	Other	19	19	tramadol	altered response to tramadol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000060	CYP2D6*10	CYP2D6	1B	Toxicity	28	28	tramadol	severe adverse reaction to tramadol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000061	CYP2D6*4	CYP2D6	1A	Efficacy	36	38	codeine	altered response to codeine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000062	CYP2D6*10	CYP2D6	1A	Dosage	45	46	codeine	altered response to codeine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000063	CYP2D6*4	CYP2D6	3	Metabolism/PK	7	9	metoprolol	altered response to metoprolol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000064	CYP2D6*10	CYP2D6	4	Other	1	4	metoprolol	altered response to metoprolol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000065	CYP2D6*4	CYP2D6	4	Toxicity	5	7	tamoxifen	severe adverse reaction to tamoxifen	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000066	CYP2D6*10	CYP2D6	2A	Efficacy	5	7	tamoxifen	altered response to tamoxifen	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000067	CYP2D6*4	CYP2D6	2B	Dosage	1	3	paroxetine	altered response to paroxetine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000068	CYP2D6*10	CYP2D6	3	Metabolism/PK	7	8	paroxetine	altered response to paroxetine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000069	CYP2D6*4	CYP2D6	3	Other	5	5	nortriptyline	altered response to nortriptyline	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000070	CYP2D6*10	CYP2D6	4	Toxicity	3	4	nortriptyline	severe adverse reaction to nortriptyline	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000071	CYP2D6*4	CYP2D6	4	Efficacy	8	8	atomoxetine	altered response to atomoxetine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000072	CYP2D6*10	CYP2D6	2A	Dosage	3	4	atomoxetine	altered response to atomoxetine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000073	TPMT*3C	TPMT	1A	Metabolism/PK	59	62	azathioprine	altered response to azathioprine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000074	TPMT*3A	TPMT	1A	Other	19	19	azathioprine	altered response to azathioprine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000075	TPMT*3C	TPMT	1B	Toxicity	52	52	mercaptopurine	severe adverse reaction to mercaptopurine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000076	TPMT*3A	TPMT	1A	Efficacy	53	54	mercaptopurine	altered response to mercaptopurine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000077	TPMT*3C	TPMT	4	Dosage	8	9	thioguanine	altered response to thioguanine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000078	TPMT*3A	TPMT	2A	Metabolism/PK	4	6	thioguanine	altered response to thioguanine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000079	NUDT15*3	NUDT15	1A	Other	23	25	azathioprine	altered response to azathioprine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000080	NUDT15*3	NUDT15	3	Toxicity	5	8	mercaptopurine	severe adverse reaction to mercaptopurine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000081	DPYD*2A	DPYD	1B	Efficacy	59	61	capecitabine	altered response to capecitabine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000082	rs67376798	DPYD	1A	Dosage	35	36	capecitabine	altered response to capecitabine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000083	DPYD*2A	DPYD	1A	Metabolism/PK	35	38	fluorouracil	altered response to fluorouracil	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000084	rs67376798	DPYD	1B	Other	31	31	fluorouracil	altered response to fluorouracil	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000085	DPYD*2A	DPYD	2B	Toxicity	3	3	tegafur	severe adverse reaction to tegafur	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000086	rs67376798	DPYD	3	Efficacy	1	1	tegafur	altered response to tegafur	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000087	UGT1A1*28	UGT1A1	1B	Dosage	50	52	irinotecan	altered response to irinotecan	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000088	UGT1A1*28	UGT1A1	4	Metabolism/PK	6	7	atazanavir	altered response to atazanavir	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000089	UGT1A1*28	UGT1A1	4	Other	6	6	belinostat	altered response to belinostat	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000090	G6PD Mahidol	G6PD	2A	Toxicity	8	10	primaquine	severe adverse reaction to primaquine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000091	G6PD Mahidol	G6PD	1A	Efficacy	57	57	rasburicase	altered response to rasburicase	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000092	G6PD Mahidol	G6PD	3	Dosage	4	6	dapsone	altered response to dapsone	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000093	G6PD Mahidol	G6PD	3	Metabolism/PK	4	5	nitrofurantoin	altered response to nitrofurantoin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000094	CYP3A5*3	CYP3A5	1A	Other	24	25	tacrolimus	altered response to tacrolimus	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000095	CYP3A5*3	CYP3A5	4	Toxicity	2	3	ciclosporin	severe adverse reaction to ciclosporin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000096	rs12979860	IFNL3	2A	Efficacy	6	8	peginterferon alfa-2a	altered response to peginterferon alfa-2a	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000097	rs12979860	IFNL3	2B	Dosage	5	6	ribavirin	altered response to ribavirin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000098	HLA-A*31:01	HLA-A	3	Toxicity	8	8	carbamazepine	severe adverse reaction to carbamazepine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000099	HLA-A*31:01	HLA-A	3	Toxicity	3	3	allopurinol	severe adverse reaction to allopurinol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000100	rs2231142	ABCG2	4	Toxicity	3	6	rosuvastatin	severe adverse reaction to rosuvastatin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000101	rs2231142	ABCG2	4	Efficacy	3	6	allopurinol	altered response to allopurinol	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000102	CYP4F2*3	CYP4F2	2A	Dosage	4	6	warfarin	altered response to warfarin	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000103	rs193922747	RYR1	1A	Toxicity	37	38	succinylcholine	severe adverse reaction to succinylcholine	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000104	rs193922747	RYR1	3	Toxicity	7	10	desflurane	severe adverse reaction to desflurane	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000105	rs193922747	RYR1	3	Toxicity	3	6	sevoflurane	severe adverse reaction to sevoflurane	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true
+SYN0000106	G551D	CFTR	1A	Efficacy	28	30	ivacaftor	altered response to ivacaftor	https://example.invalid/synthetic-sample-data	SYNTHETIC_SAMPLE	2026-12-13	true

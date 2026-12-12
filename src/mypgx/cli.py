@@ -21,6 +21,7 @@ from typing import Annotated
 import typer
 
 from mypgx.config import Config, load_config, set_global_seed
+from mypgx.etl.download_check import check_inputs
 from mypgx.logging_utils import get_logger
 
 __all__ = ["app", "main"]
@@ -116,10 +117,70 @@ def info(config: ConfigOption = "config.yaml") -> None:
 
 
 @app.command(name="check-data")
-def check_data(config: ConfigOption = "config.yaml") -> None:
-    """Verify presence, checksums and schemas of input files (Phase 1)."""
-    _bootstrap(config)
-    _not_yet("check-data", 1)
+def check_data(
+    config: ConfigOption = "config.yaml",
+    verbose: Annotated[
+        bool, typer.Option("--verbose", "-v", help="Show full SHA-256 digests.")
+    ] = False,
+) -> None:
+    """Verify presence, checksums and schemas of every expected input file.
+
+    Downloads nothing. Exits 0 when every required file is present and valid,
+    and 1 with a pointer to ``data/raw/README.md`` otherwise.
+    """
+    cfg = _bootstrap(config)
+    report = check_inputs(cfg)
+
+    name_width = max(len(c.expected.relative_path) for c in report.checks) + 2
+    typer.echo(
+        f"{'FILE':<{name_width}}{'ROOT':<10}{'PRESENT':<9}{'ROWS':>7}  "
+        f"{'SCHEMA':<8}{'SHA-256':<18}NOTE"
+    )
+    typer.echo("-" * (name_width + 60))
+    for check in report.checks:
+        if not check.present:
+            present, colour = "no", typer.colors.RED
+        else:
+            present, colour = "yes", typer.colors.GREEN
+        schema = {True: "ok", False: "FAIL", None: "-"}[check.schema_ok]
+        digest = check.sha256 if verbose else check.sha256[:16]
+        rows = "-" if check.row_count is None else str(check.row_count)
+        typer.secho(
+            f"{check.expected.relative_path:<{name_width}}"
+            f"{check.expected.root:<10}{present:<9}{rows:>7}  "
+            f"{schema:<8}{digest:<18}{check.message}",
+            fg=colour if not check.ok else None,
+        )
+
+    present_count = sum(1 for c in report.checks if c.present)
+    typer.echo(
+        f"\n{present_count}/{len(report.checks)} files present | mode={report.data_mode} "
+        f"| input_dir={report.input_dir}"
+    )
+    for note in report.notes:
+        typer.secho(f"NOTE: {note}", fg=typer.colors.YELLOW)
+
+    if report.ok:
+        typer.secho("\ncheck-data: OK", fg=typer.colors.GREEN, bold=True)
+        raise typer.Exit(code=0)
+
+    for check in report.missing_required:
+        typer.secho(f"MISSING: {check.path}", fg=typer.colors.RED, err=True)
+    for check in report.schema_failures:
+        typer.secho(
+            f"INVALID: {check.expected.relative_path}: {check.message}",
+            fg=typer.colors.RED,
+            err=True,
+        )
+    typer.secho(
+        f"\ncheck-data: FAILED. Follow the manual download instructions in "
+        f"{cfg.root / 'data' / 'raw' / 'README.md'}, or set data_mode: sample in "
+        "config.yaml to run on the committed synthetic dataset.",
+        fg=typer.colors.RED,
+        bold=True,
+        err=True,
+    )
+    raise typer.Exit(code=1)
 
 
 @app.command()

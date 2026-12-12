@@ -1,0 +1,21 @@
+Line,Allele,Population,Allele Frequency,Sample Size,source,source_url,retrieved_date,is_imputed
+1,B*07:02,Malaysia Peninsular Malay (synthetic sample set),0.0325,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+2,B*08:01,Malaysia Peninsular Malay (synthetic sample set),0.0488,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+3,B*13:01,Malaysia Peninsular Malay (synthetic sample set),0.0417,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+4,B*15:01,Malaysia Peninsular Malay (synthetic sample set),0.0059,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+5,B*15:02,Malaysia Peninsular Malay (synthetic sample set),0.0820,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+6,B*15:12,Malaysia Peninsular Malay (synthetic sample set),0.0811,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+7,B*18:01,Malaysia Peninsular Malay (synthetic sample set),0.0161,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+8,B*27:05,Malaysia Peninsular Malay (synthetic sample set),0.0516,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+9,B*35:01,Malaysia Peninsular Malay (synthetic sample set),0.0133,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+10,B*38:02,Malaysia Peninsular Malay (synthetic sample set),0.0618,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+11,B*40:01,Malaysia Peninsular Malay (synthetic sample set),0.0282,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+12,B*44:03,Malaysia Peninsular Malay (synthetic sample set),0.0607,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+13,B*46:01,Malaysia Peninsular Malay (synthetic sample set),0.0665,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+14,B*51:01,Malaysia Peninsular Malay (synthetic sample set),0.0701,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+15,B*52:01,Malaysia Peninsular Malay (synthetic sample set),0.0133,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+16,B*55:02,Malaysia Peninsular Malay (synthetic sample set),0.0828,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+17,B*56:01,Malaysia Peninsular Malay (synthetic sample set),0.0238,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+18,B*57:01,Malaysia Peninsular Malay (synthetic sample set),0.0120,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+19,B*58:01,Malaysia Peninsular Malay (synthetic sample set),0.0420,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+20,B*58:02,Malaysia Peninsular Malay (synthetic sample set),0.0359,310,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

@@ -1,0 +1,7 @@
+severity_category,weight,rationale
+sjs_ten,5.0,"Stevens-Johnson syndrome and toxic epidermal necrolysis carry mortality of roughly 10 per cent (SJS) to 30 per cent or more (TEN), require burn-unit care, and leave survivors with permanent ocular and cutaneous sequelae. Ranked highest because the outcome is both frequently fatal and irreversible."
+major_bleeding,4.5,"Intracranial and major gastrointestinal haemorrhage are frequently fatal or disabling, but are partially reversible with reversal agents and transfusion where care is reached in time."
+thrombotic_event,4.0,"Recurrent myocardial infarction, stent thrombosis and stroke carry high mortality and disability, and arise from therapeutic failure rather than direct toxicity, so onset is less abrupt than a hypersensitivity reaction."
+myopathy_rhabdomyolysis,3.5,"Statin-associated rhabdomyolysis can cause acute kidney injury and is occasionally fatal, but is usually preceded by recognisable myalgia and resolves on withdrawal."
+therapeutic_failure,2.5,"Loss of therapeutic effect degrades disease control and raises downstream event risk, but is typically detected and corrected at routine review."
+altered_clearance,2.0,Changed drug exposure affecting efficacy or tolerability without a direct severe-harm pathway; ranked lowest while still being clinically actionable.

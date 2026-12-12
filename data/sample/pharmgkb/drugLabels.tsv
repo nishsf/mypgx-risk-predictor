@@ -1,0 +1,51 @@
+PharmGKB ID	Name	Source	Biomarker Flag	Testing Level	Has Dosing Info	Has Prescribing Info	Chemicals	Genes	source	retrieved_date	is_imputed
+SYNLBL00001	Annotation of synthetic label for clopidogrel	FDA	Biomarker	Actionable PGx	true	true	clopidogrel	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00002	Annotation of synthetic label for omeprazole	EMA		Informative PGx	false	true	omeprazole	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00003	Annotation of synthetic label for esomeprazole	FDA		Informative PGx	false	true	esomeprazole	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00004	Annotation of synthetic label for lansoprazole	EMA		Informative PGx	false	true	lansoprazole	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00005	Annotation of synthetic label for pantoprazole	FDA		Informative PGx	false	true	pantoprazole	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00006	Annotation of synthetic label for voriconazole	EMA		Informative PGx	false	true	voriconazole	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00007	Annotation of synthetic label for citalopram	FDA		Informative PGx	false	true	citalopram	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00008	Annotation of synthetic label for sertraline	EMA		Informative PGx	false	true	sertraline	CYP2C19	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00009	Annotation of synthetic label for warfarin	FDA	Biomarker	Actionable PGx	true	true	warfarin	CYP2C9;VKORC1;CYP4F2	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00010	Annotation of synthetic label for phenytoin	EMA		Informative PGx	false	true	phenytoin	CYP2C9;HLA-B	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00011	Annotation of synthetic label for celecoxib	FDA		Informative PGx	false	true	celecoxib	CYP2C9	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00012	Annotation of synthetic label for ibuprofen	EMA		Informative PGx	false	true	ibuprofen	CYP2C9	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00013	Annotation of synthetic label for losartan	FDA		Informative PGx	false	true	losartan	CYP2C9	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00014	Annotation of synthetic label for acenocoumarol	EMA		Informative PGx	false	true	acenocoumarol	VKORC1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00015	Annotation of synthetic label for simvastatin	FDA		Informative PGx	false	true	simvastatin	SLCO1B1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00016	Annotation of synthetic label for atorvastatin	EMA		Informative PGx	false	true	atorvastatin	SLCO1B1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00017	Annotation of synthetic label for rosuvastatin	FDA		Informative PGx	false	true	rosuvastatin	SLCO1B1;ABCG2	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00018	Annotation of synthetic label for methotrexate	EMA		Informative PGx	false	true	methotrexate	SLCO1B1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00019	Annotation of synthetic label for allopurinol	FDA	Biomarker	Testing recommended	false	true	allopurinol	HLA-B;HLA-A;ABCG2	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00020	Annotation of synthetic label for carbamazepine	EMA	Biomarker	Testing required	true	true	carbamazepine	HLA-B;HLA-A	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00021	Annotation of synthetic label for abacavir	FDA	Biomarker	Testing required	true	true	abacavir	HLA-B	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00022	Annotation of synthetic label for oxcarbazepine	EMA		Informative PGx	false	true	oxcarbazepine	HLA-B	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00023	Annotation of synthetic label for dapsone	FDA		Informative PGx	false	true	dapsone	HLA-B;G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00024	Annotation of synthetic label for tramadol	EMA		Informative PGx	false	true	tramadol	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00025	Annotation of synthetic label for codeine	FDA	Biomarker	Actionable PGx	true	true	codeine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00026	Annotation of synthetic label for metoprolol	EMA		Informative PGx	false	true	metoprolol	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00027	Annotation of synthetic label for tamoxifen	FDA		Informative PGx	false	true	tamoxifen	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00028	Annotation of synthetic label for paroxetine	EMA		Informative PGx	false	true	paroxetine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00029	Annotation of synthetic label for nortriptyline	FDA		Informative PGx	false	true	nortriptyline	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00030	Annotation of synthetic label for atomoxetine	EMA		Informative PGx	false	true	atomoxetine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00031	Annotation of synthetic label for azathioprine	FDA	Biomarker	Testing recommended	false	true	azathioprine	TPMT;NUDT15	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00032	Annotation of synthetic label for mercaptopurine	EMA		Informative PGx	false	true	mercaptopurine	TPMT;NUDT15	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00033	Annotation of synthetic label for thioguanine	FDA		Informative PGx	false	true	thioguanine	TPMT	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00034	Annotation of synthetic label for capecitabine	EMA	Biomarker	Testing recommended	false	true	capecitabine	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00035	Annotation of synthetic label for fluorouracil	FDA		Informative PGx	false	true	fluorouracil	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00036	Annotation of synthetic label for tegafur	EMA		Informative PGx	false	true	tegafur	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00037	Annotation of synthetic label for irinotecan	FDA	Biomarker	Actionable PGx	true	true	irinotecan	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00038	Annotation of synthetic label for atazanavir	EMA		Informative PGx	false	true	atazanavir	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00039	Annotation of synthetic label for belinostat	FDA		Informative PGx	false	true	belinostat	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00040	Annotation of synthetic label for primaquine	EMA		Informative PGx	false	true	primaquine	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00041	Annotation of synthetic label for rasburicase	FDA		Informative PGx	false	true	rasburicase	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00042	Annotation of synthetic label for nitrofurantoin	EMA		Informative PGx	false	true	nitrofurantoin	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00043	Annotation of synthetic label for tacrolimus	FDA		Informative PGx	false	true	tacrolimus	CYP3A5	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00044	Annotation of synthetic label for ciclosporin	EMA		Informative PGx	false	true	ciclosporin	CYP3A5	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00045	Annotation of synthetic label for peginterferon alfa-2a	FDA		Informative PGx	false	true	peginterferon alfa-2a	IFNL3	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00046	Annotation of synthetic label for ribavirin	EMA		Informative PGx	false	true	ribavirin	IFNL3	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00047	Annotation of synthetic label for succinylcholine	FDA		Informative PGx	false	true	succinylcholine	RYR1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00048	Annotation of synthetic label for desflurane	EMA		Informative PGx	false	true	desflurane	RYR1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00049	Annotation of synthetic label for sevoflurane	FDA		Informative PGx	false	true	sevoflurane	RYR1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00050	Annotation of synthetic label for ivacaftor	EMA	Biomarker	Testing required	true	true	ivacaftor	CFTR	SYNTHETIC_SAMPLE	2026-12-13	true

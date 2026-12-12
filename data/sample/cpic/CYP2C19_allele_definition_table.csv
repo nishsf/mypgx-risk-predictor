@@ -1,0 +1,5 @@
+gene,allele,rsid,allele_function,activity_value,source,retrieved_date,is_imputed
+CYP2C19,*1,,normal,1.0,SYNTHETIC_SAMPLE,2026-12-13,true
+CYP2C19,*2,rs4244285,no_function,0.0,SYNTHETIC_SAMPLE,2026-12-13,true
+CYP2C19,*3,rs4986893,no_function,0.0,SYNTHETIC_SAMPLE,2026-12-13,true
+CYP2C19,*17,rs12248560,increased,1.5,SYNTHETIC_SAMPLE,2026-12-13,true

@@ -1,0 +1,68 @@
+raw_name,generic_name,rxnorm_cui,atc_code,needs_verification
+clopidogrel,clopidogrel,,B01AC04,true
+clopidogrel bisulfate,clopidogrel,,B01AC04,true
+clopidogrel bisulphate,clopidogrel,,B01AC04,true
+plavix,clopidogrel,,B01AC04,true
+aspirin,aspirin,,B01AC06,true
+acetylsalicylic acid,aspirin,,B01AC06,true
+asa,aspirin,,B01AC06,true
+warfarin,warfarin,,B01AA03,true
+warfarin sodium,warfarin,,B01AA03,true
+coumadin,warfarin,,B01AA03,true
+allopurinol,allopurinol,,M04AA01,true
+zyloric,allopurinol,,M04AA01,true
+febuxostat,febuxostat,,M04AA03,true
+colchicine,colchicine,,M04AC01,true
+carbamazepine,carbamazepine,,N03AF01,true
+tegretol,carbamazepine,,N03AF01,true
+phenytoin,phenytoin,,N03AB02,true
+phenytoin sodium,phenytoin,,N03AB02,true
+valproic acid,valproic acid,,N03AG01,true
+sodium valproate,valproic acid,,N03AG01,true
+lamotrigine,lamotrigine,,N03AX09,true
+omeprazole,omeprazole,,A02BC01,true
+losec,omeprazole,,A02BC01,true
+pantoprazole,pantoprazole,,A02BC02,true
+lansoprazole,lansoprazole,,A02BC03,true
+esomeprazole,esomeprazole,,A02BC05,true
+esomeprazole magnesium,esomeprazole,,A02BC05,true
+simvastatin,simvastatin,,C10AA01,true
+zocor,simvastatin,,C10AA01,true
+atorvastatin,atorvastatin,,C10AA05,true
+atorvastatin calcium,atorvastatin,,C10AA05,true
+rosuvastatin,rosuvastatin,,C10AA07,true
+metformin,metformin,,A10BA02,true
+metformin hydrochloride,metformin,,A10BA02,true
+glucophage,metformin,,A10BA02,true
+gliclazide,gliclazide,,A10BB09,true
+glibenclamide,glibenclamide,,A10BB01,true
+glyburide,glibenclamide,,A10BB01,true
+sitagliptin,sitagliptin,,A10BH01,true
+empagliflozin,empagliflozin,,A10BK03,true
+insulin glargine,insulin glargine,,A10AE04,true
+amlodipine,amlodipine,,C08CA01,true
+amlodipine besylate,amlodipine,,C08CA01,true
+norvasc,amlodipine,,C08CA01,true
+metoprolol,metoprolol,,C07AB02,true
+metoprolol tartrate,metoprolol,,C07AB02,true
+metoprolol succinate,metoprolol,,C07AB02,true
+bisoprolol,bisoprolol,,C07AB07,true
+bisoprolol fumarate,bisoprolol,,C07AB07,true
+losartan,losartan,,C09CA01,true
+losartan potassium,losartan,,C09CA01,true
+valsartan,valsartan,,C09CA03,true
+perindopril,perindopril,,C09AA04,true
+perindopril erbumine,perindopril,,C09AA04,true
+ramipril,ramipril,,C09AA05,true
+hydrochlorothiazide,hydrochlorothiazide,,C03AA03,true
+hctz,hydrochlorothiazide,,C03AA03,true
+furosemide,furosemide,,C03CA01,true
+frusemide,furosemide,,C03CA01,true
+tramadol,tramadol,,N02AX02,true
+tramadol hydrochloride,tramadol,,N02AX02,true
+codeine,codeine,,R05DA04,true
+codeine phosphate,codeine,,R05DA04,true
+azathioprine,azathioprine,,L04AX01,true
+capecitabine,capecitabine,,L01BC06,true
+irinotecan,irinotecan,,L01CE02,true
+abacavir,abacavir,,J05AF06,true

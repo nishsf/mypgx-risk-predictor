@@ -1,0 +1,3 @@
+gene,allele,rsid,allele_function,activity_value,source,retrieved_date,is_imputed
+VKORC1,-1639G,,normal,,SYNTHETIC_SAMPLE,2026-12-13,true
+VKORC1,-1639A,rs9923231,decreased,,SYNTHETIC_SAMPLE,2026-12-13,true
