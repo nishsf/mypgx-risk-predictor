@@ -1,7 +1,7 @@
 variant_id,rsid,gene,genetic_ancestry_group,allele_count,allele_number,allele_frequency,source,source_url,retrieved_date,is_imputed
-SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,eas,3137,24314,0.129000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,sas,2019,57692,0.035000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,nfe,5545,35093,0.158000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,afr,481,22895,0.021000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,amr,6547,57934,0.113000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,mid,7797,56090,0.139000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,eas,3021,23419,0.129000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,sas,1202,34329,0.035000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,nfe,8884,56230,0.158000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,afr,926,44101,0.021000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,amr,5406,47841,0.113000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+SYN-SLCO1B1-rs4149056,rs4149056,SLCO1B1,mid,5312,38218,0.139000,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

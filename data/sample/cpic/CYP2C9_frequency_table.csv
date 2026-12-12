@@ -1,17 +1,17 @@
 gene,allele,population_group,frequency,sample_size_2n,source,source_url,retrieved_date,is_imputed
-CYP2C9,*2,East Asian,0.001800,5574,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*2,South Asian,0.035000,3910,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*2,European,0.130000,3022,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*2,African American/Afro-Caribbean,0.027000,5316,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*2,Latino,0.078000,1808,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*2,Near Eastern,0.110000,5004,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*2,Oceanian,0.001500,1480,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*2,Sub-Saharan African,0.019000,5478,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,East Asian,0.035000,5326,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,South Asian,0.110000,1406,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,European,0.072000,6252,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,African American/Afro-Caribbean,0.011000,3792,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,Latino,0.046000,6464,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,Near Eastern,0.066000,1098,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,Oceanian,0.001200,2092,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-CYP2C9,*3,Sub-Saharan African,0.009000,4356,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,East Asian,0.001800,2696,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,South Asian,0.035000,6406,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,European,0.130000,2680,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,African American/Afro-Caribbean,0.027000,5960,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,Latino,0.078000,6480,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,Near Eastern,0.110000,4034,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,Oceanian,0.001500,6104,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*2,Sub-Saharan African,0.019000,2760,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,East Asian,0.035000,1370,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,South Asian,0.110000,1494,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,European,0.072000,4018,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,African American/Afro-Caribbean,0.011000,7298,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,Latino,0.046000,1718,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,Near Eastern,0.066000,4080,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,Oceanian,0.001200,5868,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+CYP2C9,*3,Sub-Saharan African,0.009000,2256,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

@@ -17,29 +17,29 @@ SYNLBL00015	Annotation of synthetic label for simvastatin	FDA		Informative PGx	f
 SYNLBL00016	Annotation of synthetic label for atorvastatin	EMA		Informative PGx	false	true	atorvastatin	SLCO1B1	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00017	Annotation of synthetic label for rosuvastatin	FDA		Informative PGx	false	true	rosuvastatin	SLCO1B1;ABCG2	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00018	Annotation of synthetic label for methotrexate	EMA		Informative PGx	false	true	methotrexate	SLCO1B1	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00019	Annotation of synthetic label for allopurinol	FDA	Biomarker	Testing recommended	false	true	allopurinol	HLA-B;HLA-A;ABCG2	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00019	Annotation of synthetic label for allopurinol	FDA	Biomarker	Testing recommended	false	true	allopurinol	HLA-B;ABCG2	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00020	Annotation of synthetic label for carbamazepine	EMA	Biomarker	Testing required	true	true	carbamazepine	HLA-B;HLA-A	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00021	Annotation of synthetic label for abacavir	FDA	Biomarker	Testing required	true	true	abacavir	HLA-B	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00022	Annotation of synthetic label for oxcarbazepine	EMA		Informative PGx	false	true	oxcarbazepine	HLA-B	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00023	Annotation of synthetic label for dapsone	FDA		Informative PGx	false	true	dapsone	HLA-B;G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00024	Annotation of synthetic label for tramadol	EMA		Informative PGx	false	true	tramadol	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00025	Annotation of synthetic label for codeine	FDA	Biomarker	Actionable PGx	true	true	codeine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00026	Annotation of synthetic label for metoprolol	EMA		Informative PGx	false	true	metoprolol	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00027	Annotation of synthetic label for tamoxifen	FDA		Informative PGx	false	true	tamoxifen	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00028	Annotation of synthetic label for paroxetine	EMA		Informative PGx	false	true	paroxetine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00029	Annotation of synthetic label for nortriptyline	FDA		Informative PGx	false	true	nortriptyline	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00030	Annotation of synthetic label for atomoxetine	EMA		Informative PGx	false	true	atomoxetine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00031	Annotation of synthetic label for azathioprine	FDA	Biomarker	Testing recommended	false	true	azathioprine	TPMT;NUDT15	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00032	Annotation of synthetic label for mercaptopurine	EMA		Informative PGx	false	true	mercaptopurine	TPMT;NUDT15	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00033	Annotation of synthetic label for thioguanine	FDA		Informative PGx	false	true	thioguanine	TPMT	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00034	Annotation of synthetic label for capecitabine	EMA	Biomarker	Testing recommended	false	true	capecitabine	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00035	Annotation of synthetic label for fluorouracil	FDA		Informative PGx	false	true	fluorouracil	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00036	Annotation of synthetic label for tegafur	EMA		Informative PGx	false	true	tegafur	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00037	Annotation of synthetic label for irinotecan	FDA	Biomarker	Actionable PGx	true	true	irinotecan	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00038	Annotation of synthetic label for atazanavir	EMA		Informative PGx	false	true	atazanavir	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00039	Annotation of synthetic label for belinostat	FDA		Informative PGx	false	true	belinostat	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00040	Annotation of synthetic label for primaquine	EMA		Informative PGx	false	true	primaquine	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
-SYNLBL00041	Annotation of synthetic label for rasburicase	FDA		Informative PGx	false	true	rasburicase	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00023	Annotation of synthetic label for tramadol	FDA		Informative PGx	false	true	tramadol	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00024	Annotation of synthetic label for codeine	EMA	Biomarker	Actionable PGx	true	true	codeine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00025	Annotation of synthetic label for metoprolol	FDA		Informative PGx	false	true	metoprolol	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00026	Annotation of synthetic label for tamoxifen	EMA		Informative PGx	false	true	tamoxifen	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00027	Annotation of synthetic label for paroxetine	FDA		Informative PGx	false	true	paroxetine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00028	Annotation of synthetic label for nortriptyline	EMA		Informative PGx	false	true	nortriptyline	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00029	Annotation of synthetic label for atomoxetine	FDA		Informative PGx	false	true	atomoxetine	CYP2D6	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00030	Annotation of synthetic label for azathioprine	EMA	Biomarker	Testing recommended	false	true	azathioprine	TPMT;NUDT15	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00031	Annotation of synthetic label for mercaptopurine	FDA		Informative PGx	false	true	mercaptopurine	TPMT;NUDT15	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00032	Annotation of synthetic label for thioguanine	EMA		Informative PGx	false	true	thioguanine	TPMT	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00033	Annotation of synthetic label for capecitabine	FDA	Biomarker	Testing recommended	false	true	capecitabine	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00034	Annotation of synthetic label for fluorouracil	EMA		Informative PGx	false	true	fluorouracil	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00035	Annotation of synthetic label for tegafur	FDA		Informative PGx	false	true	tegafur	DPYD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00036	Annotation of synthetic label for irinotecan	EMA	Biomarker	Actionable PGx	true	true	irinotecan	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00037	Annotation of synthetic label for atazanavir	FDA		Informative PGx	false	true	atazanavir	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00038	Annotation of synthetic label for belinostat	EMA		Informative PGx	false	true	belinostat	UGT1A1	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00039	Annotation of synthetic label for primaquine	FDA		Informative PGx	false	true	primaquine	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00040	Annotation of synthetic label for rasburicase	EMA		Informative PGx	false	true	rasburicase	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
+SYNLBL00041	Annotation of synthetic label for dapsone	FDA		Informative PGx	false	true	dapsone	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00042	Annotation of synthetic label for nitrofurantoin	EMA		Informative PGx	false	true	nitrofurantoin	G6PD	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00043	Annotation of synthetic label for tacrolimus	FDA		Informative PGx	false	true	tacrolimus	CYP3A5	SYNTHETIC_SAMPLE	2026-12-13	true
 SYNLBL00044	Annotation of synthetic label for ciclosporin	EMA		Informative PGx	false	true	ciclosporin	CYP3A5	SYNTHETIC_SAMPLE	2026-12-13	true

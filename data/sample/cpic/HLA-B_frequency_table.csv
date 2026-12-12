@@ -1,25 +1,25 @@
 gene,allele,population_group,frequency,sample_size_2n,source,source_url,retrieved_date,is_imputed
-HLA-B,B*15:02,East Asian,0.058000,5208,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*15:02,South Asian,0.024000,5054,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*15:02,European,0.000900,2922,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*15:02,African American/Afro-Caribbean,0.001100,964,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*15:02,Latino,0.001400,1890,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*15:02,Near Eastern,0.001900,7700,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*15:02,Oceanian,0.003200,3810,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*15:02,Sub-Saharan African,0.001000,4272,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,East Asian,0.071000,4162,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,South Asian,0.038000,6434,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,European,0.011000,1266,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,African American/Afro-Caribbean,0.028000,1394,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,Latino,0.013000,2786,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,Near Eastern,0.016000,4302,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,Oceanian,0.004100,5632,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*58:01,Sub-Saharan African,0.031000,4332,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,East Asian,0.004200,3976,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,South Asian,0.031000,7552,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,European,0.038000,1958,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,African American/Afro-Caribbean,0.012000,4916,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,Latino,0.014000,4704,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,Near Eastern,0.027000,4208,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,Oceanian,0.001800,6614,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
-HLA-B,B*57:01,Sub-Saharan African,0.009000,2722,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,East Asian,0.058000,1808,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,South Asian,0.024000,5004,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,European,0.000900,1480,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,African American/Afro-Caribbean,0.001100,5478,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,Latino,0.001400,5326,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,Near Eastern,0.001900,1406,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,Oceanian,0.003200,6252,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*15:02,Sub-Saharan African,0.001000,3792,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,East Asian,0.071000,6464,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,South Asian,0.038000,1098,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,European,0.011000,2092,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,African American/Afro-Caribbean,0.028000,4356,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,Latino,0.013000,2154,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,Near Eastern,0.016000,3174,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,Oceanian,0.004100,5556,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*58:01,Sub-Saharan African,0.031000,1840,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,East Asian,0.004200,5678,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,South Asian,0.031000,1544,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,European,0.038000,2060,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,African American/Afro-Caribbean,0.012000,5030,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,Latino,0.014000,6512,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,Near Eastern,0.027000,2028,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,Oceanian,0.001800,2958,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true
+HLA-B,B*57:01,Sub-Saharan African,0.009000,7460,SYNTHETIC_SAMPLE,https://example.invalid/synthetic-sample-data,2026-12-13,true

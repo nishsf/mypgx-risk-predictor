@@ -53,7 +53,14 @@ from mypgx.schemas import (
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from mypgx.config import Config
 
-__all__ = ["PARQUET_COMPRESSION", "SORT_KEYS", "build", "connect", "write_table"]
+__all__ = [
+    "PARQUET_COMPRESSION",
+    "SORT_KEYS",
+    "build",
+    "connect",
+    "read_table",
+    "write_table",
+]
 
 logger = get_logger(__name__)
 
@@ -104,6 +111,39 @@ INNER JOIN allele_frequencies AS f
 WHERE a.is_primary_evidence
 ORDER BY a.gene, a.drug, f.population, f.allele
 """
+
+
+def read_table(cfg: Config, name: str) -> pd.DataFrame:
+    """Read one warehouse table back from Parquet.
+
+    Parquet rather than DuckDB so that a later stage can run against the files a
+    reviewer can inspect, and so that reading does not need a write lock on the
+    database.
+
+    Parameters
+    ----------
+    cfg : Config
+        Active configuration.
+    name : str
+        Logical table name, e.g. ``"allele_frequencies"``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The table as written.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the table is absent, with the command that produces it.
+    """
+    path = cfg.path("data_processed") / f"{name}.parquet"
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Warehouse table {name!r} not found at {path}. Run 'mypgx etl' first."
+        )
+    frame: pd.DataFrame = pd.read_parquet(path)
+    return frame
 
 
 def _display_path(path: Path, root: Path) -> str:

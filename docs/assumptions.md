@@ -171,6 +171,109 @@ numbers rather than errors:
   bare-number filter ate the `2a` and distinct interferons merged. Hyphenated
   tokens now have only pharmaceutical-form words removed from inside them.
 
+## Phase 3 — Hardy-Weinberg, Monte Carlo and the risk gap
+
+### A3.1 The simulation unit is a risk *locus*, not a gene
+
+For `CYP2C19`, `CYP2C9`, `VKORC1` and `SLCO1B1` a locus is the whole gene, with
+its no-function and decreased-function alleles collapsed into one functional
+class.
+
+**For `HLA-B` each risk allele is its own locus.** HLA association is
+allele-specific: a patient carrying `HLA-B*58:01` is at risk from allopurinol but
+not from carbamazepine. Pooling HLA-B alleles into one gene-level frequency would
+attribute carbamazepine risk to allopurinol carriers and vice versa — an error of
+roughly the size of the risk itself.
+
+### A3.2 Collapsing `*2` and `*3` loses allele-specific detail
+
+`combined_lof_frequency` sums the no-function allele frequencies at a locus,
+which is valid because star alleles are mutually exclusive on a haplotype. A
+`*2/*3` compound heterozygote and a `*2/*2` homozygote are then both counted as
+homozygous-variant.
+
+**MODELLING ASSUMPTION:** correct at the phenotype level (both are poor
+metabolisers), wrong at the allele level. This is standard for phenotype-level
+pharmacogenomic risk and is the conservative option, since the alternative —
+modelling each allele separately — would need per-genotype effect sizes that the
+open sources do not provide.
+
+`CYP2C19*17` is **excluded** from the no-function class. It is an
+increased-function allele; summing it in would count rapid metabolisers as poor
+metabolisers.
+
+### A3.3 Actionable risk is binary per patient, via an explicit Bernoulli draw
+
+Under `additive_intermediate`, `simulation.intermediate_weight` (default 0.5) is
+interpreted as *the probability that an intermediate metaboliser's genotype is
+clinically actionable*, realised as a seeded Bernoulli draw on the heterozygotes.
+
+The alternative — carrying a fractional risk per patient — would make "count each
+patient at most once" meaningless in Phase 4, which is the entire reason the
+synthetic cohorts exist. The cohort rate converges to the analytic
+`q**2 + w * 2pq`, verified to within 0.005 at n = 100,000.
+
+An arithmetic consequence worth knowing: at `w = 0.5` the model reduces to
+`q**2 + pq = q(q + p) = q`, so the risk probability **equals the allele
+frequency** exactly. That is the allele-dosage reading of the model, not a
+coincidence, and it is asserted as a test.
+
+### A3.4 The headline `risk_prob` is analytic, not simulated
+
+`risk_gap.csv` reports the analytic Hardy-Weinberg probability as `risk_prob`,
+with the Monte Carlo rate alongside as `risk_prob_simulated`. The analytic value
+is the population quantity being estimated and is exactly reproducible; using the
+simulated value as the headline would make a published table jitter with the
+number of synthetic patients drawn. A test asserts the two agree to within Monte
+Carlo error.
+
+### A3.5 Confidence intervals come from the source, not from the simulation
+
+The bootstrap resamples the **published allele count** binomially from the
+source's own sample size and maps each replicate through the gene's risk model.
+Simulation noise is deliberately *not* what the interval measures: it shrinks to
+nothing as more synthetic patients are drawn, so an interval built from it would
+narrow towards zero while saying nothing about whether the frequency rests on 184
+individuals or 30,000 chromosomes.
+
+Two consequences are reported explicitly rather than smoothed over:
+
+- **A frequency of exactly 0 gives the interval `(0, 0)`.** Every binomial draw
+  from `p = 0` is zero. That is the honest bootstrap answer and must be read as
+  "no carriers were observed in this sample", not "the frequency is zero".
+- **A missing source sample size gives `(0, 1)`** and `ci_method =
+  uninformative_no_source_sample_size`. We genuinely do not know the precision,
+  and a narrower interval would be an invention.
+
+**The bootstrap does not quantify proxy uncertainty.** For an imputed row it
+propagates the *proxy's* sampling uncertainty, which is not the same as the
+uncertainty introduced by using an East Asian frequency for a Malay cohort at
+all. That additional uncertainty is unquantified; `any_imputed_input` is how a
+reader is told. See [A2.1](#a21-malaysian-autosomal-frequencies-are-always-continental-proxies).
+
+### A3.6 Each cohort gets an independent seeded stream
+
+Cohort *i* is simulated from `default_rng([seed, i])` rather than from a shared
+generator. Sharing one stream would make every cohort's draws depend on how many
+loci the preceding cohort had, so adding a gene would silently change an
+unrelated cohort's numbers.
+
+### A3.7 A drug maps to one risk-gap row per locus
+
+Warfarin yields separate `VKORC1` and `CYP2C9` rows rather than one pooled row.
+Pooling would require combining the two loci's confidence intervals, and they
+have different source sample sizes, so a pooled interval would misstate the
+precision of both. The pooled, correlation-correct figure for a drug is what
+Phase 4's empirical cohort calculation produces.
+
+### A3.8 `risk_ratio` is `inf` when the European reference is zero
+
+Reported as `inf` (allele absent from the guideline-derivation population — a
+real finding) and as `nan` when both figures are zero. A fabricated ceiling would
+hide the distinction. Consumers must filter before plotting. This is also why
+`summarise_risk_gap` ranks on the **absolute gap**: the ratio is unbounded for
+rare alleles and would put a vanishingly rare variant above a common one.
+
 ---
 
-*Assumptions for Phases 3-10 are appended to this file as those phases land.*
+*Assumptions for Phases 4-10 are appended to this file as those phases land.*

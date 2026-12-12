@@ -24,6 +24,7 @@ from mypgx.config import Config, load_config, set_global_seed
 from mypgx.etl.build_warehouse import build as build_warehouse
 from mypgx.etl.download_check import check_inputs
 from mypgx.logging_utils import get_logger
+from mypgx.simulation.risk_gap import build as build_simulation
 
 __all__ = ["app", "main"]
 
@@ -207,9 +208,19 @@ def etl(config: ConfigOption = "config.yaml") -> None:
 
 @app.command()
 def simulate(config: ConfigOption = "config.yaml") -> None:
-    """Run Hardy-Weinberg Monte Carlo cohorts and the risk-gap tables (Phase 3)."""
-    _bootstrap(config)
-    _not_yet("simulate", 3)
+    """Simulate cohorts, bootstrap confidence intervals and build the risk gap."""
+    cfg = _bootstrap(config)
+    summary = build_simulation(cfg)
+    elapsed = float(str(summary.pop("_elapsed_ms", 0)))
+
+    width = max(len(name) for name in summary) + 2
+    for name, value in summary.items():
+        typer.echo(f"{name:<{width}}{value:>12,}")
+    typer.echo(f"\nRisk gap:  {cfg.path('tables') / 'risk_gap.csv'}")
+    typer.echo(f"Cohorts:   {cfg.path('data_processed') / 'cohort_risk.parquet'}")
+    typer.secho(
+        f"simulate: OK in {elapsed / 1000:.2f}s", fg=typer.colors.GREEN, bold=True
+    )
 
 
 @app.command()

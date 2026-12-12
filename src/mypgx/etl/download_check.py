@@ -67,7 +67,11 @@ GNOMAD_VARIANTS: dict[str, tuple[str, str]] = {
     "rs12248560": ("CYP2C19", "*17"),
     "rs1799853": ("CYP2C9", "*2"),
     "rs1057910": ("CYP2C9", "*3"),
-    "rs9923231": ("VKORC1", "-1639G>A"),
+    # The allele name must match the CPIC allele definition table's spelling
+    # exactly. gnomAD calling this "-1639G>A" while CPIC calls it "-1639A" would
+    # leave two rows for one variant that survive de-duplication (different
+    # allele names) and then both get summed into q_LoF, doubling the frequency.
+    "rs9923231": ("VKORC1", "-1639A"),
     "rs4149056": ("SLCO1B1", "*5"),
 }
 
