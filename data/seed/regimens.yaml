@@ -1,0 +1,85 @@
+# Canonical Malaysian chronic-disease regimens of 3-5 concurrent drugs.
+#
+# Generated from mypgx.polypharmacy.regimens.canonical_regimens(), which is the
+# fallback when this file is absent. A test asserts the two agree, so editing
+# one without the other fails rather than silently diverging.
+#
+# pgx_relevant records the CURATOR'S EXPECTATION. It is documentation, not
+# input: the engine resolves evidence from the warehouse's primary-evidence pair
+# table. filler drugs are in the regimen because a real prescription contains
+# them, not because they carry pharmacogenomic guidance -- without them the
+# model would overstate how often a real prescription is actionable.
+
+regimens:
+  - name: post_pci_secondary_prevention
+    indication: "Secondary prevention after percutaneous coronary intervention"
+    typical_age_band: "55-75"
+    drugs: [clopidogrel, aspirin, simvastatin, omeprazole, metoprolol]
+    pgx_relevant: [clopidogrel, simvastatin, omeprazole]
+    filler: [aspirin, metoprolol]
+    note: "The regimen the project exists for: clopidogrel and omeprazole both depend on CYP2C19, and the proton pump inhibitor is routinely added for gastroprotection alongside dual antiplatelet therapy."
+
+  - name: gastroprotected_antiplatelet
+    indication: "Antiplatelet therapy with proton pump inhibitor gastroprotection"
+    typical_age_band: "55-75"
+    drugs: [clopidogrel, omeprazole, aspirin]
+    pgx_relevant: [clopidogrel, omeprazole]
+    filler: [aspirin]
+    note: "Deliberately minimal, so the CYP2C19 correlation correction is visible without being diluted by independent loci."
+
+  - name: t2dm_hypertension_dyslipidaemia
+    indication: "Type 2 diabetes with hypertension and dyslipidaemia"
+    typical_age_band: "45-70"
+    drugs: [metformin, amlodipine, simvastatin, perindopril]
+    pgx_relevant: [simvastatin]
+    filler: [metformin, amlodipine, perindopril]
+    note: "The commonest chronic-disease triad in Malaysian primary care. Most of the regimen has no actionable pharmacogenomic guidance, which is itself the point."
+
+  - name: atrial_fibrillation_heart_failure
+    indication: "Atrial fibrillation with heart failure"
+    typical_age_band: "60-80"
+    drugs: [warfarin, bisoprolol, furosemide, simvastatin]
+    pgx_relevant: [warfarin, simvastatin]
+    filler: [bisoprolol, furosemide]
+    note: "Warfarin spans VKORC1 and CYP2C9, so this regimen exercises the multi-gene group path as well as the independent-group product."
+
+  - name: epilepsy_with_gout
+    indication: "Epilepsy with concurrent gout"
+    typical_age_band: "40-65"
+    drugs: [carbamazepine, allopurinol, colchicine]
+    pgx_relevant: [carbamazepine, allopurinol]
+    filler: [colchicine]
+    note: "Two independent HLA-B risk alleles in one regimen: B*15:02 for carbamazepine and B*58:01 for allopurinol. Both are severe-cutaneous-reaction risks, and they are different alleles, so they combine as independent loci rather than as a shared gene."
+
+  - name: gout_hypertension_dyslipidaemia
+    indication: "Gout with hypertension and dyslipidaemia"
+    typical_age_band: "50-75"
+    drugs: [allopurinol, amlodipine, atorvastatin, hydrochlorothiazide]
+    pgx_relevant: [allopurinol]
+    filler: [amlodipine, atorvastatin, hydrochlorothiazide]
+    note: "Thiazide diuretics raise urate and are commonly co-prescribed with allopurinol, which is the HLA-B*58:01 exposure."
+
+  - name: t2dm_ihd_reflux
+    indication: "Type 2 diabetes with ischaemic heart disease and reflux"
+    typical_age_band: "55-80"
+    drugs: [metformin, gliclazide, clopidogrel, pantoprazole, simvastatin]
+    pgx_relevant: [clopidogrel, simvastatin]
+    filler: [metformin, gliclazide, pantoprazole]
+    note: "A five-drug regimen at the upper end of the target range, with a proton pump inhibitor other than omeprazole."
+
+  - name: post_stroke_secondary_prevention
+    indication: "Secondary prevention after ischaemic stroke"
+    typical_age_band: "60-80"
+    drugs: [clopidogrel, atorvastatin, perindopril, amlodipine]
+    pgx_relevant: [clopidogrel]
+    filler: [atorvastatin, perindopril, amlodipine]
+    note: "Clopidogrel non-response after stroke is the recurrence pathway the CYP2C19 gap bears on most directly."
+
+  - name: epilepsy_with_cardiovascular_comorbidity
+    indication: "Epilepsy with cardiovascular comorbidity"
+    typical_age_band: "45-70"
+    drugs: [carbamazepine, amlodipine, simvastatin]
+    pgx_relevant: [carbamazepine, simvastatin]
+    filler: [amlodipine]
+    note: "Two independent genes, HLA-B and SLCO1B1, with no shared locus."
+

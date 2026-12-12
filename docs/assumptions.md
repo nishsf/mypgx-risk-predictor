@@ -274,6 +274,82 @@ hide the distinction. Consumers must filter before plotting. This is also why
 `summarise_risk_gap` ranks on the **absolute gap**: the ratio is unbounded for
 rare alleles and would put a vanishingly rare variant above a common one.
 
+## Phase 4 — the polypharmacy engine
+
+### A4.1 A shared *gene* is not a shared *locus*
+
+This is the most consequential distinction in the phase, and getting it wrong in
+either direction misstates the risk.
+
+- **Clopidogrel and omeprazole** both depend on `CYP2C19`, which is one gene and
+  one locus. A poor metaboliser is at risk for both, so the naive product
+  double-counts them. Correction on sample data: **+0.23**, roughly 39% of the
+  naive estimate.
+- **Allopurinol and carbamazepine** both depend on `HLA-B`, which is one gene but
+  **two different alleles** — `HLA-B*58:01` and `HLA-B*15:02` — modelled as
+  independent loci per [A3.1](#a31-the-simulation-unit-is-a-risk-locus-not-a-gene).
+  Their risks genuinely *do* multiply. Correction: **≈0**.
+
+`PolypharmacyResult` therefore exposes both `shared_gene_groups` (informative:
+"these drugs are handled by the same gene") and `shared_locus_groups`
+(consequential: "these drugs' risks are correlated"). **The correction and the
+app's callout are driven by shared loci only.** Conflating the two would make the
+app announce that the naive estimate "overstates the risk" for the gout-plus-
+epilepsy regimen, where it does not.
+
+### A4.2 The reported figure is empirical; the closed form is a cross-check
+
+`p_at_least_one` is counted from the simulated cohort, one patient counted once,
+as the brief specifies. Two further columns exist so this is checkable rather
+than asserted:
+
+- `p_naive_independent` — the product over per-drug risks, the comparison column.
+- `p_analytic_union` — `1 - prod(1 - P_l)` over the **union of loci**, which is
+  exact under locus independence.
+
+The empirical and analytic union figures agree to within 0.001 across all 36
+regimen-cohort rows. Two independent routes to the same number is how the
+simulation layer earns its place over pure arithmetic.
+
+### A4.3 The confidence interval is analytic while the point estimate is empirical
+
+The regimen interval resamples each contributing locus's allele count binomially
+from its source sample size and combines across loci with the union formula — the
+same source-uncertainty propagation as
+[A3.5](#a35-confidence-intervals-come-from-the-source-not-from-the-simulation).
+Re-simulating 100,000 patients for each of 1,000 replicates would cost a
+thousandfold for an answer that agrees to within Monte Carlo error.
+
+**MODELLING ASSUMPTION:** mixing an empirical point estimate with an analytic
+interval means Monte Carlo noise can leave the estimate a hair outside the
+interval. The interval is widened to contain it; the adjustment is bounded by
+Monte Carlo error, which a test pins below 0.005.
+
+A regimen's interval is `(0, 1)` if **any** contributing locus lacks a source
+sample size: a regimen's precision is bounded by its least-documented input.
+
+### A4.4 Filler drugs are deliberately included
+
+Every canonical regimen contains drugs with no actionable pharmacogenomic
+guidance — aspirin, metoprolol, amlodipine, metformin. Without them the model
+would overstate how often a real Malaysian prescription triggers an actionable
+interaction, and it would hide that most of a chronic-disease regimen carries no
+guidance at all. They are marked `filler` in `data/seed/regimens.yaml`, appear in
+`drugs_without_pgx_evidence`, and contribute exactly 0.0.
+
+`pgx_relevant` in that file records the **curator's expectation**; the engine
+resolves evidence from the warehouse's primary-evidence pair table, which is
+authoritative. A test asserts the committed YAML and the built-in fallback agree,
+so editing one without the other fails rather than silently diverging.
+
+### A4.5 A drug with no evidence is listed, never dropped
+
+A drug absent from the primary-evidence pair table — and a drug absent from the
+warehouse entirely — both contribute 0.0 and both appear in
+`drugs_without_pgx_evidence`. Dropping either would turn "we have no information"
+into something indistinguishable from "this drug is safe", which for a screening
+tool is the worst available failure mode.
+
 ---
 
-*Assumptions for Phases 4-10 are appended to this file as those phases land.*
+*Assumptions for Phases 5-10 are appended to this file as those phases land.*

@@ -24,6 +24,7 @@ from mypgx.config import Config, load_config, set_global_seed
 from mypgx.etl.build_warehouse import build as build_warehouse
 from mypgx.etl.download_check import check_inputs
 from mypgx.logging_utils import get_logger
+from mypgx.polypharmacy.engine import build as build_polypharmacy
 from mypgx.simulation.risk_gap import build as build_simulation
 
 __all__ = ["app", "main"]
@@ -225,9 +226,18 @@ def simulate(config: ConfigOption = "config.yaml") -> None:
 
 @app.command()
 def polypharmacy(config: ConfigOption = "config.yaml") -> None:
-    """Assess cumulative risk across canonical drug regimens (Phase 4)."""
-    _bootstrap(config)
-    _not_yet("polypharmacy", 4)
+    """Assess cumulative risk across the canonical drug regimens."""
+    cfg = _bootstrap(config)
+    summary = build_polypharmacy(cfg)
+    elapsed = float(str(summary.pop("_elapsed_ms", 0)))
+
+    width = max(len(name) for name in summary) + 2
+    for name, value in summary.items():
+        typer.echo(f"{name:<{width}}{value:>12,}")
+    typer.echo(f"\nRegimens:  {cfg.path('tables') / 'polypharmacy_regimens.csv'}")
+    typer.secho(
+        f"polypharmacy: OK in {elapsed / 1000:.2f}s", fg=typer.colors.GREEN, bold=True
+    )
 
 
 @app.command()
