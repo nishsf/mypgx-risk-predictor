@@ -620,4 +620,118 @@ text.
 
 ---
 
-*Assumptions for Phases 7-10 are appended to this file as those phases land.*
+## Phase 7 — the FastAPI service
+
+### A7.1 The privacy boundary is `extra="forbid"`, and it is a boundary not a nicety
+
+Every request model sets `extra="forbid"`, so a client posting `patient_id`,
+`ic_number`, `nric`, `dob`, `name`, `genotype` or `mrn` receives a **422 naming
+the field**. A parametrised test posts each of those eight and asserts the
+rejection.
+
+Silently ignoring an unexpected field is the failure mode that matters. A client
+that sent an IC number and got a 200 back has no way to know the field was
+dropped, and would reasonably conclude the service accepts identifiers. It does
+not, and there is nothing it could do with one: the schema has no patient field,
+request bodies are never logged, and every computation is a **population**
+statistic read from pre-computed cohort tables, so an individual's data has no
+path by which it could affect a result even if it arrived.
+
+A second test reads `/openapi.json` and asserts no request schema *declares* any
+of those fields and that each sets `additionalProperties: false`. Rejecting an
+identifier at runtime is good; not having a field for one in the published
+contract is better.
+
+### A7.2 Failing closed on a missing disclaimer
+
+The response models require `disclaimer` and `data_mode` as non-optional
+strings, and a middleware re-checks every 2xx JSON body and returns a **500**
+when either is absent or blank. The build prompt asks for a check that "fails
+loudly in tests"; this fails loudly in production too, because serving a
+clinical-looking probability with its qualification stripped off is worse than
+serving an error. A test mounts a deliberately non-compliant endpoint and
+asserts the 500.
+
+Exempt paths are listed in `api.disclaimer_exempt_paths`: OpenAPI's own
+documents are machine schemas rather than analytical results, and the disclaimer
+is in the schema description instead.
+
+### A7.3 Everything expensive is loaded once, for correctness
+
+The lifespan context manager loads the warehouse, simulates all four cohorts
+(400,000 synthetic patients) and loads the model and its SHAP attributions
+before the first request. That is not only a performance choice. If a request
+re-simulated, two identical requests could return different probabilities and
+the service would contradict the project's reproducibility guarantee at its most
+visible surface. A test posts the same body twice and asserts the responses are
+equal.
+
+The model is **optional**. A clone that has not run `mypgx train` is a valid
+state: `/health` reports `model_id: null` and the ML fields come back null,
+rather than the service refusing to start. Tables from later stages are optional
+in the same way, and the endpoints needing them answer **503 naming the command
+that would produce them** — `mypgx simulate`, `mypgx policy` — because a bare
+"Service Unavailable" tells a reader nothing they can act on.
+
+### A7.4 `national` is weighted, not simulated
+
+There is no national cohort in the simulation. `cohort: "national"` combines the
+three Malaysian cohorts by census population share, which is **exact rather than
+approximate**: every person belongs to exactly one ethnic cohort, so the law of
+total probability applies directly to both a single drug's risk and a regimen's
+`P(at least one)`. The method string records the weighting and its provenance.
+
+As in Phase 6, equal shares are never assumed. With no shares resolved the
+national cohort answers 503 and says to ask for a specific cohort instead.
+
+### A7.5 A drug's interval is a union of its loci's intervals
+
+The point estimate for a drug is the **empirical** per-patient rate, so warfarin
+— which depends on CYP2C9 and VKORC1 — is counted once per patient rather than
+having its two locus probabilities multiplied. The interval, however, is the
+closed-form union of the contributing loci's bootstrap bounds,
+`1 - prod(1 - bound)`.
+
+That is an approximation, and `method` carries it: a true empirical interval
+would require re-simulating the cohort once per bootstrap replicate, the cost
+Phase 3 deliberately declined (A3.4). The approximation is in the same direction
+as the point estimate, and the service clamps the published bounds so the
+interval always contains its estimate rather than letting a reader see an
+interval that excludes the number it qualifies.
+
+### A7.6 `risk_ratio` is null where it is infinite, not capped
+
+The spec declares `risk_ratio: float`. It is published as `float | None`,
+because JSON has no literal for infinity or NaN, and for `HLA-B*15:02` the
+European reference frequency is genuinely near zero — on the sample data
+carbamazepine in the Malay cohort comes out at 15.6% against a European 0.19%, a
+ratio of 83, and a rarer allele would be unbounded. A large sentinel would put a
+fabricated ceiling into exactly the number a reader quotes. The field's
+description says what null means and points to `absolute_gap_pp` for a figure
+that is always finite.
+
+### A7.7 `include_imputed=false` suppresses rather than hides
+
+A caller asking for measured-only figures gets the risk blanked with
+`method="suppressed_imputed_input_excluded_by_request"`, not the drug omitted
+from the response. The honest answer for a pair resting on a continental proxy
+is "we have no Malaysian measurement", which a reader can see; a dropped row
+looks like the drug has no pharmacogenomic relevance.
+
+Because almost every Malaysian autosomal frequency *is* a proxy, this flag
+suppresses nearly everything — which is itself the finding the project exists to
+report rather than a defect in the endpoint.
+
+### A7.8 The ML score reports a drug's highest-scoring pair
+
+A drug may have several variant-drug pairs; clopidogrel has one per CYP2C19
+allele. The endpoint returns the **highest-scoring** pair's probability and that
+same pair's SHAP contributions. The question the score answers is "is there an
+actionable pharmacogenomic consideration for this drug", and one actionable
+allele is enough to make the answer yes. Reporting the maximum keeps the
+probability and the explanation describing one row rather than an average over
+several, which would belong to no pair at all.
+
+---
+
+*Assumptions for Phases 8-10 are appended to this file as those phases land.*

@@ -41,7 +41,15 @@ _ENV_OVERRIDES: dict[str, str] = {
     "MYPGX_API_HOST": "api.host",
     "MYPGX_API_PORT": "api.port",
     "MYPGX_APP_PORT": "app.port",
+    # Comma-separated in .env, a list in config.yaml. Split explicitly rather
+    # than left to YAML, which would parse "a,b" as the single string "a,b" and
+    # hand CORS one nonsense origin instead of two real ones.
+    "MYPGX_CORS_ORIGINS": "api.cors_origins",
+    "MYPGX_APP_USE_API": "app.use_api",
 }
+
+#: Env overrides whose value is a comma-separated list rather than a scalar.
+_ENV_LIST_KEYS: frozenset[str] = frozenset({"MYPGX_CORS_ORIGINS"})
 
 
 class ConfigError(RuntimeError):
@@ -428,8 +436,14 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         )
 
     for env_name, dotted_key in _ENV_OVERRIDES.items():
-        if env_name in os.environ:
-            _set_dotted(parsed, dotted_key, _coerce_env_value(os.environ[env_name]))
+        if env_name not in os.environ:
+            continue
+        raw_value = os.environ[env_name]
+        if env_name in _ENV_LIST_KEYS:
+            value: Any = [part.strip() for part in raw_value.split(",") if part.strip()]
+        else:
+            value = _coerce_env_value(raw_value)
+        _set_dotted(parsed, dotted_key, value)
 
     cfg = Config(raw=parsed, root=root.resolve())
     # Touch the validating properties so a malformed file fails at load time

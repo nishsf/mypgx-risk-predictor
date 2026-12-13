@@ -79,6 +79,10 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.10"
 mypy_path = "src"
+# pydantic's plugin teaches mypy that `Field(default, ...)` supplies a default,
+# so a model with optional fields is not reported as needing them at every call
+# site. Without it every response construction in the API is a false positive.
+plugins = ["pydantic.mypy"]
 packages = ["mypgx"]
 strict = false
 warn_return_any = true

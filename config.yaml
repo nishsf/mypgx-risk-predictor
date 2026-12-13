@@ -259,8 +259,23 @@ policy:
 api:
   host: 127.0.0.1
   port: 8000
-  # CORS is restricted to localhost by default; override via .env.
+  # CORS is restricted to localhost by default; override via .env
+  # (MYPGX_CORS_ORIGINS, comma-separated).
   cors_origins: ["http://localhost:8501", "http://127.0.0.1:8501"]
+  # Largest regimen /polypharmacy will accept. Mirrors the pydantic
+  # max_length, which the schema pins so the limit is visible in /docs.
+  max_regimen_size: 10
+  # Rows returned by /priority-index when top_n is not given.
+  default_top_n: 20
+  # Close-match suggestions returned with a 404 for an unknown drug.
+  suggestion_count: 5
+  # A 2xx JSON response missing `disclaimer` is a compliance failure, so the
+  # middleware fails closed with a 500 rather than letting it out. Set false
+  # only to debug the middleware itself.
+  fail_on_missing_disclaimer: true
+  # Paths exempt from that check: OpenAPI's own documents are machine schemas,
+  # not analytical results, and the disclaimer is in the schema description.
+  disclaimer_exempt_paths: ["/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"]
 
 app:
   port: 8501

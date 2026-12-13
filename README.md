@@ -6,11 +6,11 @@ Population-level pharmacogenomic drug-incompatibility risk analytics for
 Malaysia's multi-ethnic population (Malay, Chinese, Indian), benchmarked against
 European reference cohorts.
 
-> **Build status: Phase 6 of 10 complete** (scaffold and configuration; manual
+> **Build status: Phase 7 of 10 complete** (scaffold and configuration; manual
 > download instructions, schemas and the synthetic sample dataset; ETL and the
 > DuckDB warehouse; Hardy-Weinberg, Monte Carlo cohorts and the risk gap; the
 > polypharmacy engine; the actionability classifier with SHAP; the National
-> Screening Priority Index). The full README — problem statement, the four
+> Screening Priority Index; the FastAPI service). The full README — problem statement, the four
 > deliverables with figures, every formula, results, limitations and licence
 > citations — is written in Phase 10. See `docs/` for the documentation that
 > exists so far.
@@ -60,6 +60,27 @@ mypgx train         # benchmark and calibrate the actionability classifiers
 mypgx explain       # SHAP global and local explanations
 mypgx policy        # National Screening Priority Index and its rank stability
 ```
+
+Then serve it:
+
+```bash
+uvicorn mypgx.api.main:app --reload     # read http://127.0.0.1:8000/docs
+curl -s localhost:8000/health | jq .data_mode     # "sample" on a fresh clone
+```
+
+## Privacy boundary
+
+The API returns **population statistics, never an individual genetic
+diagnosis**. There is no patient identifier anywhere in the schema, and there
+cannot be one: every request model sets `extra="forbid"`, so a client posting
+`patient_id`, `ic_number`, `dob` or `genotype` receives a **422 naming the
+field** rather than a 200 with the field quietly dropped. Request bodies are
+never logged, and CORS is restricted to localhost unless `.env` says otherwise.
+
+Every 2xx response carries the research disclaimer verbatim and the `data_mode`
+the figures were computed under. A middleware re-checks each outgoing body and
+**fails closed with a 500** if either is missing — serving a clinical-looking
+probability with its qualification stripped off is worse than serving an error.
 
 ## Reproducibility
 

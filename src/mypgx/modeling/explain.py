@@ -38,6 +38,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 __all__ = [
     "build",
+    "compute_shap",
     "explain_model",
     "explain_single_pair",
     "shap_frame",
@@ -209,6 +210,41 @@ def _base_value(explainer: Any) -> float:
         array = np.asarray(expected).ravel()
         return float(array[-1])
     return float(expected)
+
+
+def compute_shap(
+    estimator: Any, x_matrix: pd.DataFrame, rng: np.random.Generator
+) -> tuple[np.ndarray, list[str], float]:
+    """Compute SHAP attributions for a fitted estimator, ready to serve.
+
+    Parameters
+    ----------
+    estimator : estimator
+        The calibrated pipeline from
+        :func:`~mypgx.modeling.train.train_final_model`.
+    x_matrix : pandas.DataFrame
+        The design matrix to explain.
+    rng : numpy.random.Generator
+        Seeded generator, passed to any sampling explainer.
+
+    Returns
+    -------
+    tuple
+        ``(values, encoded_feature_names, base_value)``, where ``values`` is
+        ``(n_rows, n_features)`` positive-class attributions.
+
+    Notes
+    -----
+    This is the entry point the API uses at startup, so that an explanation can
+    be served from memory rather than by running an explainer inside a request
+    handler. It wraps the same steps :func:`explain_model` performs before it
+    draws anything.
+    """
+    classifier, preprocessor = unwrap_estimator(estimator)
+    transformed, _ = transformed_matrix(preprocessor, x_matrix)
+    explainer = _explainer(classifier, transformed, rng)
+    values = _positive_class_values(explainer.shap_values(transformed))
+    return values, [str(c) for c in transformed.columns], _base_value(explainer)
 
 
 def shap_frame(
