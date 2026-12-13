@@ -16,7 +16,7 @@ Examples
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated, cast
 
 import typer
 
@@ -24,8 +24,13 @@ from mypgx.config import Config, load_config, set_global_seed
 from mypgx.etl.build_warehouse import build as build_warehouse
 from mypgx.etl.download_check import check_inputs
 from mypgx.logging_utils import get_logger
+from mypgx.modeling.explain import build as build_explanations
+from mypgx.modeling.train import build as build_training
 from mypgx.polypharmacy.engine import build as build_polypharmacy
 from mypgx.simulation.risk_gap import build as build_simulation
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    import pandas as pd
 
 __all__ = ["app", "main"]
 
@@ -242,16 +247,78 @@ def polypharmacy(config: ConfigOption = "config.yaml") -> None:
 
 @app.command()
 def train(config: ConfigOption = "config.yaml") -> None:
-    """Benchmark and calibrate the actionability classifiers (Phase 5)."""
-    _bootstrap(config)
-    _not_yet("train", 5)
+    """Benchmark and calibrate the actionability classifiers.
+
+    Folds are grouped by gene, so no gene appears in both the train and the
+    test half of any fold. The primary model carries no evidence-level
+    feature; the leakage-audit model is reported separately.
+    """
+    cfg = _bootstrap(config)
+    summary = build_training(cfg)
+    elapsed = float(str(summary.pop("_elapsed_ms", 0)))
+    comparison = cast("pd.DataFrame", summary.pop("_comparison"))
+    best = str(summary.pop("_best_model", ""))
+    calibration = str(summary.pop("_calibration", ""))
+    audit_delta = cast("dict[str, float]", summary.pop("_audit_delta", {}))
+    warnings = cast("list[str]", summary.pop("_warnings", []))
+
+    for message in warnings:
+        typer.secho(f"WARNING: {message}", fg=typer.colors.YELLOW, bold=True, err=True)
+
+    width = max(len(name) for name in summary) + 2
+    for name, value in summary.items():
+        typer.echo(f"{name:<{width}}{value:>12,}")
+
+    typer.echo("\nMODEL COMPARISON (mean +/- std over gene-grouped folds)")
+    header = (
+        f"{'MODEL':<22}{'ROC-AUC':>18}{'PR-AUC':>18}{'BRIER':>18}{'F1':>18}"
+    )
+    typer.echo(header)
+    typer.echo("-" * len(header))
+    for row in comparison.to_dict("records"):
+        typer.echo(
+            f"{row['model']:<22}"
+            f"{row['roc_auc_mean']:>11.3f} +-{row['roc_auc_std']:<6.3f}"
+            f"{row['average_precision_mean']:>11.3f} +-{row['average_precision_std']:<6.3f}"
+            f"{row['brier_score_mean']:>11.3f} +-{row['brier_score_std']:<6.3f}"
+            f"{row['f1_mean']:>11.3f} +-{row['f1_std']:<6.3f}"
+        )
+    typer.secho(
+        f"\nwinner by {cfg.get('modeling.primary_metric')}: {best} "
+        f"(calibration: {calibration})",
+        fg=typer.colors.GREEN,
+        bold=True,
+    )
+    if audit_delta:
+        typer.echo("\nLEAKAGE AUDIT: PR-AUC gained by admitting label-derived features")
+        for name, delta in sorted(audit_delta.items()):
+            typer.echo(f"  {name:<20}{delta:+.3f}")
+        typer.secho(
+            "  A large positive delta is the point of the audit, not a better "
+            "model: those features encode the label.",
+            fg=typer.colors.YELLOW,
+        )
+
+    typer.echo(f"\nComparison: {cfg.path('tables') / 'model_comparison.csv'}")
+    typer.echo(f"Model card: {cfg.path('models') / 'model_card.json'}")
+    typer.secho(f"train: OK in {elapsed / 1000:.2f}s", fg=typer.colors.GREEN, bold=True)
 
 
 @app.command()
 def explain(config: ConfigOption = "config.yaml") -> None:
-    """Produce SHAP global and local explanations (Phase 5)."""
-    _bootstrap(config)
-    _not_yet("explain", 5)
+    """Produce SHAP global and local explanations for the calibrated model."""
+    cfg = _bootstrap(config)
+    summary = build_explanations(cfg)
+    elapsed = float(str(summary.pop("_elapsed_ms", 0)))
+    figures = cast("list[str]", summary.pop("_figures", []))
+
+    width = max(len(name) for name in summary) + 2
+    for name, value in summary.items():
+        typer.echo(f"{name:<{width}}{value:>12,}")
+    for name in figures:
+        typer.echo(f"  figure: {name}")
+    typer.echo(f"\nFigures: {cfg.path('figures') / 'shap'}")
+    typer.secho(f"explain: OK in {elapsed / 1000:.2f}s", fg=typer.colors.GREEN, bold=True)
 
 
 @app.command()

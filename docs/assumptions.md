@@ -352,4 +352,143 @@ tool is the worst available failure mode.
 
 ---
 
-*Assumptions for Phases 5-10 are appended to this file as those phases land.*
+## Phase 5 — the clinical actionability classifier
+
+### A5.1 The label is derived from evidence level, so evidence level is LEAKAGE
+
+`clinical_actionable` is 1 when the PharmGKB level is 1A or 1B, **or** the CPIC
+level is A or B, **or** a regulator's label carries a testing or dosing flag. It
+is therefore a deterministic function of three columns, and a classifier given
+any of them scores near-perfectly by reading its own target. That is not a model
+of pharmacogenomic actionability; it is a lookup table with a confusion matrix
+attached.
+
+The exclusion list lives in `config.yaml` as `modeling.leakage_columns`
+(`pharmgkb_level`, `cpic_level`, `is_primary_evidence`, `actionability_tier`,
+`clinical_actionable`), is attached to every labelled frame's `attrs`, and is
+enforced by `assert_no_leakage`, which matches on prefix so a one-hot
+`pharmgkb_level_1A` is caught as well.
+
+**`n_publications` is the borderline case the build prompt names.** PharmGKB
+assigns its level partly on the number and quality of supporting publications,
+so a publication count is a proxy for the label without being the label. The
+decision taken here is the conservative one: it is excluded from the primary
+model and admitted only by a second, separately reported **leakage-audit model**,
+alongside `evidence_count`, `has_fda_label_flag`, `has_cpic_guideline` and
+`af_data_available`. Both tables are written to
+`outputs/tables/model_comparison.csv`, distinguished by the `feature_set`
+column, and `mypgx train` prints the PR-AUC the audit features buy.
+
+On the synthetic sample set that difference is **+0.23 to +0.29 PR-AUC**
+(primary ≈ 0.64-0.69, audit ≈ 0.92-0.93). A reader who saw only the audit
+figure would conclude the model had learned something about biology. It had
+learned to read the evidence level.
+
+`af_data_available` is in the audit set for a related but distinct reason: it is
+1 exactly when a Malaysian or European allele frequency was found, which is true
+only for the five well-characterised genes in `genes:`. It therefore encodes
+*how well studied the gene is*, which correlates with actionability through
+study intensity rather than through mechanism. For the same reason the numeric
+imputer runs with `add_indicator=False` in the primary pipeline: a
+missing-value indicator would reconstruct that feature.
+
+### A5.2 `af_malaysia` falls back to equal sub-population weights
+
+`delta_af` is specified as `AF_malaysia_weighted - AF_european`, and
+`cohorts.population_shares` ships as null on purpose so that nothing silently
+assumes equal ethnic shares. Phase 6's weighted national risk **raises** on that
+null, because a national prevalence estimate is simply wrong without real
+demography.
+
+The resolution order here is narrower: configured shares, then the
+`population_shares` warehouse table, then equal weights. The fallback is
+acceptable at this layer and not at Phase 6's because the feature's
+discriminative content sits in the *difference* from Europe, which all three
+weightings preserve; equal weighting degrades the feature rather than publishing
+a fabricated national figure. Whichever path was taken is recorded in
+`X.attrs["malaysia_weighting"]`, in the model card's `feature_matrix_attrs`, and
+in a logged warning when it is `equal_weights`. On the sample set it resolves to
+`warehouse:SYNTHETIC_SAMPLE`.
+
+### A5.3 Gene-level count features cannot be neutralised by gene-grouped CV
+
+`n_drugs_for_gene` is constant within a gene, and `n_genes_for_drug` is counted
+over the whole annotation set. Grouping the folds by gene stops the model
+memorising *which* gene is actionable, but it does not stop it learning "a gene
+with eight annotated drugs is a well-studied gene, and well-studied genes are
+actionable". That is a real association, not a circular one — unlike evidence
+level, the count is not part of the label — so both features are kept, as the
+build prompt specifies. The confound is recorded here, and `shap_bar.png` is
+where to check how much weight the model actually put on them.
+
+For the same reason, these two counts are the only transductive features in the
+matrix: recounting them per fold would be stricter, and is the obvious change if
+the dataset ever grows enough for the difference to matter.
+
+### A5.4 Missing is not zero
+
+A gene with no allele-frequency row gets `NaN` for every frequency feature, not
+`0.0`. Zero means "this allele is absent from this population", which is a
+measurement; `NaN` means "nobody has measured it", which is the data gap this
+project exists to quantify. On the sample set 49 of 92 pairs are unresolved,
+because only the five genes in `genes:` carry frequencies at all.
+
+All filling happens inside the sklearn `Pipeline`, so each fold's median is
+computed from that fold's training rows only. A median computed once over the
+whole table and then cross-validated is a median that has seen the test fold.
+
+### A5.5 Calibration is kept even when it does not lower the Brier score
+
+The calibrator is chosen by **out-of-fold** Brier score between
+`modeling.calibration` (isotonic) and `modeling.calibration_fallback`
+(sigmoid), and the uncalibrated score is measured alongside them. Isotonic
+regression needs more rows than 92 pairs comfortably supply, and for the random
+forest neither calibrator beats the raw model.
+
+The calibrator is applied regardless, because the API publishes probabilities
+and an isotonic map is monotone — it cannot reorder predictions, so ranking
+metrics are unaffected — but the card records
+`calibration_improves_brier: false` when that is what happened, and a test
+asserts the card agrees with the measured scores either way. For the model the
+configuration actually selects (logistic regression, by PR-AUC), isotonic
+calibration lowers the out-of-fold Brier score from 0.291 to 0.243.
+
+### A5.6 SHAP explains the first calibration fold, in log-odds
+
+`CalibratedClassifierCV(cv=5)` fits five clones of the pipeline and averages
+their calibrated outputs. `unwrap_estimator` reaches into the **first** clone
+only. Explaining all five and averaging the attributions would blur five
+slightly different models together and misstate the attribution for any one of
+them.
+
+The consequence, stated on every figure: a SHAP value is in the log-odds of the
+*uncalibrated* underlying model, not in calibrated probability. The calibration
+map is monotone, so the sign and the ordering of the contributions carry over
+unchanged; the magnitudes do not.
+
+### A5.7 Fold count degrades rather than crashing
+
+On a dataset where the minority class or the group count cannot fill
+`modeling.cv_folds`, the count is reduced to what the data supports, the reason
+is logged as a warning and printed in red by `mypgx train`, and the reduced
+count goes into the model card's `cv.warnings`. The build prompt requires the
+sample pipeline to run end to end; a quietly reduced fold count would be worse
+than a crash, so the degradation is loud in three places.
+
+On the committed sample set no degradation occurs: 18 genes and a 47/45 class
+split support the configured 5 folds × 2 repeats.
+
+### A5.8 `is_chronic_therapy` is derived from ATC group, not prescription duration
+
+No open dataset in this project carries how long a drug is actually taken, so
+the feature is approximated by membership of `modeling.chronic_atc_prefixes` —
+the ATC groups for diabetes, antithrombotics, cardiovascular, lipid-modifying,
+gout, antiepileptics, immunosuppressants, thyroid and acid-related therapy. That
+is a curated clinical judgement sitting in configuration, not a measurement, and
+it misclassifies short courses within those groups. It is kept because duration
+plausibly modifies the clinical consequence of a pharmacogenomic mismatch, and
+because the alternative was to drop the feature the build prompt specifies.
+
+---
+
+*Assumptions for Phases 6-10 are appended to this file as those phases land.*

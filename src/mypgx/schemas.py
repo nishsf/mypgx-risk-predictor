@@ -506,6 +506,13 @@ class GeneDrugAnnotationSchema(pa.DataFrameModel):
     phenotype_category: Series[str] = pa.Field(nullable=True)
     is_primary_evidence: Series[BOOL]
     has_fda_label_flag: Series[BOOL]
+    # Carried for the Phase 5 LEAKAGE AUDIT MODEL ONLY. PharmGKB's level of
+    # evidence is partly a function of how many publications support the
+    # annotation, so these two columns are proxies for the label the Phase 5
+    # classifier predicts. They are null for CPIC-only rows, which have no
+    # PharmGKB clinical annotation behind them.
+    n_publications: Series[INT64] = pa.Field(nullable=True, ge=0)
+    evidence_count: Series[INT64] = pa.Field(nullable=True, ge=0)
     source: Series[str] = pa.Field(isin=_SOURCE_VALUES)
     source_url: Series[str] = pa.Field(nullable=True)
     retrieved_date: Series[str] = pa.Field(str_matches=_ISO_DATE)

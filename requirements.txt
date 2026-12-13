@@ -17,6 +17,7 @@ scikit-learn>=1.4
 lightgbm>=4.3
 xgboost>=2.0
 shap>=0.44
+matplotlib>=3.8     # SHAP's own plots and the ROC/PR/reliability figures
 
 # --- Storage ----------------------------------------------------------------
 duckdb>=0.10

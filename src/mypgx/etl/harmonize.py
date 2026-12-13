@@ -42,6 +42,8 @@ logger = get_logger(__name__)
 ANNOTATION_COLUMNS: tuple[str, ...] = (
     "gene", "drug", "variant", "rsid", "pharmgkb_level", "cpic_level",
     "phenotype_category", "is_primary_evidence", "has_fda_label_flag",
+    # Phase 5 leakage-audit columns. Carried, never used by the primary model.
+    "n_publications", "evidence_count",
     "source", "source_url", "retrieved_date",
 )
 
@@ -118,6 +120,8 @@ def build_gene_drug_annotations(
                     row.pharmgkb_level in pharmgkb_levels or cpic_level in cpic_levels
                 ),
                 "has_fda_label_flag": bool(label_flags.get(row.drug, False)),
+                "n_publications": row.n_publications,
+                "evidence_count": row.evidence_count,
                 "source": "PharmGKB",
                 "source_url": row.source_url or guideline or None,
                 "retrieved_date": retrieved_date,
@@ -145,6 +149,12 @@ def build_gene_drug_annotations(
                     or row.cpic_pharmgkb_level in pharmgkb_levels
                 ),
                 "has_fda_label_flag": bool(label_flags.get(row.drug, False)),
+                # No PharmGKB clinical annotation behind a CPIC-only pair, so
+                # there is no publication count to report. Null, never zero: a
+                # zero would assert "no supporting publications", which is a
+                # different and false claim.
+                "n_publications": None,
+                "evidence_count": None,
                 "source": "CPIC",
                 "source_url": row.guideline_url or None,
                 "retrieved_date": retrieved_date,
@@ -163,6 +173,8 @@ def build_gene_drug_annotations(
             "phenotype_category": "string",
             "is_primary_evidence": "boolean",
             "has_fda_label_flag": "boolean",
+            "n_publications": "Int64",
+            "evidence_count": "Int64",
             "source": "string",
             "source_url": "string",
             "retrieved_date": "string",

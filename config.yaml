@@ -92,12 +92,110 @@ modeling:
   cv_folds: 5
   cv_repeats: 2
   calibration: isotonic
+  # Isotonic needs more rows than a 92-pair sample set comfortably supplies.
+  # The calibrator is chosen by OUT-OF-FOLD Brier score between `calibration`
+  # and this fallback; the winner is recorded in the model card. Set
+  # calibration_select_by_brier: false to force the configured method.
+  calibration_fallback: sigmoid
+  calibration_select_by_brier: true
+  calibration_cv_folds: 5
   models: [logistic_regression, random_forest, lightgbm, xgboost]
   # PR-AUC leads because the actionable class is the minority.
   primary_metric: pr_auc
   # Folds are grouped by this column so one gene cannot appear in both train
   # and test — otherwise the model just memorises "HLA-B is actionable".
   cv_group_column: gene
+  # Minimum rows of the minority class that a fold must be able to hold. Below
+  # cv_folds * this, the fold count degrades with a loud warning instead of
+  # crashing — the sample dataset must still run end to end.
+  min_class_per_fold: 1
+  # Categories rarer than this are folded into one "infrequent" one-hot level,
+  # so a single-member ATC group cannot become its own indicator column on a
+  # 92-row dataset.
+  onehot_min_frequency: 3
+
+  # --- Leakage control -----------------------------------------------------
+  # The label is derived from evidence level, so any column encoding evidence
+  # level is the label in disguise. These never enter ANY feature matrix.
+  leakage_columns:
+    - pharmgkb_level
+    - cpic_level
+    - is_primary_evidence
+    - actionability_tier
+    - clinical_actionable
+  # Admitted ONLY by the audit model, reported separately so the difference is
+  # visible. n_publications partly determines the PharmGKB level; the label
+  # flags are label constituents outright; af_data_available is a surrogate for
+  # how well studied the gene is.
+  audit_only_features:
+    - n_publications
+    - evidence_count
+    - has_fda_label_flag
+    - has_cpic_guideline
+    - af_data_available
+  run_leakage_audit: true
+
+  # --- Feature derivation --------------------------------------------------
+  # Mechanistic pathway class per gene. Prefix match, longest prefix wins.
+  pathway_classes:
+    CYP450: [CYP]
+    HLA: [HLA-]
+    transporter: [SLCO, ABCG, ABCB]
+    VKORC1-pharmacodynamic: [VKORC1]
+  # ATC prefixes whose drugs are typically taken long-term. An explicit
+  # modelling choice standing in for a prescription-duration field the open
+  # data does not carry — see docs/assumptions.md.
+  chronic_atc_prefixes: [A10, B01, C01, C07, C08, C09, C10, M04, N03, L04, H03, A02]
+
+  # --- Thresholds and figures ----------------------------------------------
+  # In screening, a missed actionable pair costs more than a false alarm, so
+  # the operating point is reported both ways.
+  threshold_strategy: max_f1
+  target_recall: 0.90
+  figure_dpi: 150
+
+  # --- SHAP ----------------------------------------------------------------
+  shap:
+    max_display: 15
+    # Local waterfall plots for these named pairs, which are the four the
+    # project exists to explain.
+    local_pairs:
+      - {gene: CYP2C19, drug: clopidogrel}
+      - {gene: HLA-B, drug: carbamazepine}
+      - {gene: HLA-B, drug: allopurinol}
+      - {gene: VKORC1, drug: warfarin}
+
+  # --- Hyperparameters -----------------------------------------------------
+  # Deliberately small and shallow: 92 variant-drug pairs on the sample set
+  # cannot support a deep ensemble, and a model that overfits here would make
+  # the SHAP story fiction.
+  hyperparameters:
+    logistic_regression:
+      # scikit-learn >= 1.9 parameterises the penalty as `alpha` (inverse of the
+      # old `C`) with `l1_ratio: 0.0` meaning pure L2. `solver: auto` lets the
+      # library pick, which for this dense, small matrix is lbfgs.
+      alpha: 1.0
+      l1_ratio: 0.0
+      max_iter: 2000
+      solver: auto
+    random_forest:
+      n_estimators: 300
+      max_depth: 5
+      min_samples_leaf: 3
+    lightgbm:
+      n_estimators: 200
+      learning_rate: 0.05
+      num_leaves: 7
+      min_child_samples: 5
+      max_depth: 4
+      verbosity: -1
+    xgboost:
+      n_estimators: 200
+      learning_rate: 0.05
+      max_depth: 3
+      min_child_weight: 3
+      subsample: 0.9
+      colsample_bytree: 0.9
 
 policy:
   # Clinical severity weights W_sev on a 1-5 ordinal scale.
