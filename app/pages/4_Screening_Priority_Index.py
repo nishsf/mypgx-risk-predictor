@@ -239,7 +239,16 @@ if not ranked.empty:
 
 if not index.empty:
     top = index.iloc[0]
-    worst_severity = index.loc[index["severity_weight"].astype(float).idxmax()]
+    # Several pairs tie on the highest severity weight (sjs_ten is 5.0 for both
+    # allopurinol and carbamazepine), so the tie is broken by the WORST rank
+    # rather than by row order. That names the pair which best illustrates the
+    # point, and makes the callout deterministic instead of depending on how the
+    # table happened to be sorted.
+    severest = index.loc[
+        index["severity_weight"].astype(float)
+        == index["severity_weight"].astype(float).max()
+    ]
+    worst_severity = severest.loc[severest["rank"].astype(int).idxmax()]
     if str(top["drug"]) != str(worst_severity["drug"]):
         st.warning(
             f"**Prevalence is outranking severity.** *{top['drug']}* ranks first on "

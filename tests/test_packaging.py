@@ -481,6 +481,24 @@ def test_dockerignore_excludes_secrets_and_generated_output(
     assert "data/seed/" not in directives
 
 
+def test_the_readme_marks_the_docker_path_as_unverified(project_root: Path) -> None:
+    """The Docker path has never been executed, and the README must say so.
+
+    Everything else in this README is a measured figure. A section that reads
+    like the rest while being the one unexecuted claim would quietly devalue all
+    of them, so the caveat is pinned here: if someone verifies the path, they
+    update this test together with the README, which is the point at which the
+    claim becomes true.
+    """
+    readme = (project_root / "README.md").read_text(encoding="utf-8")
+    section = readme[readme.index("### Docker") : readme.index("## 5. Repository map")]
+    assert "not yet run" in section
+    assert "unverified" in section.lower()
+    # And it must not show output as though it had been captured from a real run.
+    assert "expect " in section, "example output is not marked as expected"
+    assert "A10.4" in section
+
+
 def test_the_base_image_matches_the_lock_files_interpreter(dockerfile: str) -> None:
     """The lock file is frozen under 3.13; a 3.11 image could not install it.
 

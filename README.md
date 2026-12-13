@@ -15,6 +15,7 @@ to invent any number it cannot source.
 ![Coverage](https://img.shields.io/badge/coverage-95%25-brightgreen)
 ![Statistical core](https://img.shields.io/badge/simulation%20%7C%20polypharmacy%20%7C%20policy-98%25%20%7C%2099%25%20%7C%2099%25-brightgreen)
 ![Reproducibility](https://img.shields.io/badge/two--run%20SHA--256-byte--identical-brightgreen)
+![Docker](https://img.shields.io/badge/docker-written%2C%20not%20yet%20run-lightgrey)
 
 > **Every figure in this README was produced from the committed *synthetic*
 > sample dataset.** They demonstrate the method, not Malaysia. See
@@ -183,20 +184,38 @@ Every number produced by this run is SYNTHETIC.
 `source_url`, so a synthetic figure can never be mistaken for a citation, and
 the CLI, the API, the dashboard and every chart say so.
 
-### Docker
+### Docker — written, reviewed, **not yet run**
+
+> **This path is unverified.** Docker was not available on the machine the
+> project was built on, so `docker compose up` has never been executed. The
+> local path above (`make install && make all`) *is* verified, end to end, and is
+> the one to use if you want a result today.
 
 ```bash
-docker compose up -d
-curl -s localhost:8000/health          # {"status":"ok","data_mode":"sample",...}
-curl -sI localhost:8501 | head -1      # HTTP/1.1 200 OK
-docker compose down
+docker compose up -d --build           # or: make docker
+curl -s localhost:8000/health          # expect {"status":"ok","data_mode":"sample",...}
+curl -sI localhost:8501 | head -1      # expect HTTP/1.1 200 OK
+docker compose down -v                 # or: make docker-down
 ```
 
-Three services: `pipeline` builds the warehouse and all four deliverables into
-two named volumes and exits, then `api` and `app` mount those volumes
-**read-only** and serve. Both ports are published on the loopback interface
-only. The image is multi-stage, runs as a non-root user, and healthchecks
-against the API's own `/health`.
+Three services: `pipeline` runs `mypgx all` into two named volumes and exits,
+then `api` and `app` mount those volumes **read-only** and serve. Both ports are
+published on the loopback interface only. The image is multi-stage, runs as a
+non-root user, and healthchecks against the API's own `/health`.
+
+What **is** verified, by tests in
+[`tests/test_packaging.py`](tests/test_packaging.py): the compose file parses and
+declares those services, ports, read-only mounts, healthchecks and dependency
+ordering; the Dockerfile is multi-stage with no build toolchain in the runtime
+layer, switches to a non-root user before `CMD`, installs from
+`requirements.lock.txt` with `--no-deps` so no pin can be lifted, and
+healthchecks an endpoint that exists and is served by the app its `CMD` starts;
+`.dockerignore` excludes `.env` and the generated artifacts while keeping the
+committed inputs that make a zero-download container possible.
+
+What is **not** verified: that the image builds, and that the three services come
+up in order with their healthchecks passing. If you run it and it works, or
+doesn't, that section of `docs/assumptions.md` (A10.4) is the place to correct.
 
 ---
 
