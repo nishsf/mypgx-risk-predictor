@@ -1,0 +1,71 @@
+MyPGx Risk Predictor — third-party data notice
+==============================================
+
+The MIT licence in LICENSE covers the SOURCE CODE ONLY. It does not, and
+cannot, relicense the third-party data this project is built to consume.
+
+This file exists because that distinction was previously written at the bottom
+of LICENSE, where it stopped GitHub's licence classifier recognising the file
+as MIT at all. A licence file should contain a licence; the obligations that
+travel with the data belong here.
+
+
+DATA SOURCES AND THEIR TERMS
+----------------------------
+
+PharmGKB — https://www.pharmgkb.org
+    Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+    SHARE-ALIKE: any redistributed table derived from PharmGKB data must carry
+    the same CC BY-SA 4.0 licence and its attribution. In `data_mode: real`
+    that includes `gene_drug_annotations` and everything computed downstream of
+    it — the risk gap, the polypharmacy table and the priority index.
+
+CPIC — https://cpicpgx.org
+    Freely available for research and education. Cite the specific gene-drug
+    guideline consumed, with its DOI and version date, not the consortium alone.
+
+Allele Frequency Net Database (AFND) — http://www.allelefrequencies.net
+    Free for academic and research use. Cite BOTH AFND and the original study
+    behind each population sample set: AFND is an aggregator, and the
+    measurement belongs to the contributing study.
+
+gnomAD — https://gnomad.broadinstitute.org
+    Released for free use without restriction, with a request to cite the
+    flagship publication. Record the version of each extract: allele
+    frequencies change between releases.
+
+DOSM / OpenDOSM — https://open.dosm.gov.my
+    Open data licence. Attribute the Department of Statistics Malaysia and
+    record the reference year.
+
+NHMS (Institute for Public Health, Ministry of Health Malaysia)
+    Cite the specific survey report and year; every prevalence figure is
+    survey-year-specific.
+
+Full citations, licence conditions and retrieval dates are in
+docs/data_provenance.md.
+
+
+WHAT THIS REPOSITORY ACTUALLY CONTAINS
+--------------------------------------
+
+NO third-party data files are redistributed here. `data/raw/` is gitignored and
+holds only files a human downloaded manually; `data/sample/` contains SYNTHETIC
+placeholders invented for this project, tagged `source = SYNTHETIC_SAMPLE` with
+a deliberately invalid `source_url`, so a synthetic figure can never be mistaken
+for a citation.
+
+So in `data_mode: sample` — the default on a fresh clone — the share-alike
+obligations above do not yet attach to anything in this tree. They attach the
+moment real data is downloaded and the pipeline is run against it.
+
+
+NOT A MEDICAL DEVICE
+--------------------
+
+Research Disclaimer: MyPGx Risk Predictor is an independent bioinformatics and
+data science research prototype developed strictly for educational, public
+health awareness, and methodological exploration purposes. All risk scores and
+simulations are experimental statistical estimates and do not constitute medical
+advice. Patients must never alter or discontinue prescribed medications without
+consulting a licensed physician or pharmacist.

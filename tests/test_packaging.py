@@ -516,6 +516,65 @@ def test_the_base_image_matches_the_lock_files_interpreter(dockerfile: str) -> N
 # ---------------------------------------------------------------------------
 
 
+def test_the_licence_file_is_the_mit_text_and_nothing_else(
+    project_root: Path,
+) -> None:
+    """GitHub's classifier needs LICENSE to match the MIT template closely.
+
+    A data-licence note used to sit at the bottom of this file. It was correct
+    and important, and it pushed the file below the similarity threshold, so
+    GitHub reported the repository as `NOASSERTION` rather than MIT. The note
+    now lives in NOTICE; this test keeps the licence file a licence.
+    """
+    text = (project_root / "LICENSE").read_text(encoding="utf-8")
+    assert text.startswith("MIT License")
+    assert text.rstrip().endswith("SOFTWARE.")
+    assert "Permission is hereby granted, free of charge" in text
+    assert 'THE SOFTWARE IS PROVIDED "AS IS"' in text
+    # Nothing appended after the warranty paragraph.
+    assert "---" not in text
+    for stray in ("PharmGKB", "CC BY-SA", "gnomAD", "NOTE ON DATA"):
+        assert stray not in text, f"{stray} belongs in NOTICE, not LICENSE"
+
+
+def test_the_notice_file_carries_the_data_obligations(project_root: Path) -> None:
+    """What LICENSE may not say, NOTICE must: the share-alike terms.
+
+    Moving the note out of LICENSE only helps if it landed somewhere, so this
+    asserts it did, and that the strongest obligation is stated as an
+    obligation rather than a courtesy.
+    """
+    notice = project_root / "NOTICE"
+    assert notice.is_file()
+    text = notice.read_text(encoding="utf-8")
+    assert "CC BY-SA 4.0" in text
+    assert "SHARE-ALIKE" in text
+    for source in ("PharmGKB", "CPIC", "AFND", "gnomAD", "DOSM", "NHMS"):
+        assert source in text, source
+    assert "NO third-party data files are redistributed" in text
+    assert "SYNTHETIC" in text
+
+
+def test_the_readme_links_to_both_licence_documents(project_root: Path) -> None:
+    """A reader must reach the data terms from the licence section."""
+    readme = (project_root / "README.md").read_text(encoding="utf-8")
+    section = readme[readme.index("## 14. Licence") :]
+    assert "(LICENSE)" in section
+    assert "(NOTICE)" in section
+    assert "share-alike" in section.lower()
+
+
+def test_the_notice_quotes_the_disclaimer_verbatim(
+    project_root: Path, cfg_module: Config
+) -> None:
+    """NOTICE is another surface the text appears on, so it must match too."""
+    plain = " ".join(cfg_module.disclaimer.strip().replace("**", "").split())
+    notice = " ".join(
+        (project_root / "NOTICE").read_text(encoding="utf-8").split()
+    )
+    assert plain in notice
+
+
 @pytest.mark.parametrize(
     "name",
     [

@@ -595,7 +595,13 @@ each requires, and in full with retrieval dates in
 
 ## 14. Licence
 
-MIT for the code — see [LICENSE](LICENSE). Third-party data sources carry their
-own licences and attribution requirements, several of which are **share-alike**;
-see [`docs/data_provenance.md`](docs/data_provenance.md) before redistributing
-any derived table.
+MIT for the code — see [LICENSE](LICENSE), which is the MIT text and nothing
+else so that it is machine-recognisable.
+
+Third-party **data** is a separate matter and the MIT licence does not cover it.
+Several sources are **share-alike** — PharmGKB is CC BY-SA 4.0, so in
+`data_mode: real` every derived table inherits it. The obligations, and what
+this repository does and does not redistribute, are in [NOTICE](NOTICE), with
+full citations and retrieval dates in
+[`docs/data_provenance.md`](docs/data_provenance.md). Read both before
+redistributing any derived table.

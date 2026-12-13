@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-NOTE ON DATA LICENCES: this MIT licence covers the source code only. Data
-retrieved from PharmGKB (CC BY-SA 4.0), CPIC, the Allele Frequency Net
-Database (AFND), gnomAD and DOSM/OpenDOSM are governed by their own licences
-and attribution requirements. See docs/data_provenance.md and
-data/raw/README.md. No third-party data files are redistributed in this
-repository; data/sample/ contains synthetic placeholders only.
