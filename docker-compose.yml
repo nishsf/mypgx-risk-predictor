@@ -1,0 +1,115 @@
+# MyPGx Risk Predictor — the API and the dashboard, from one image.
+#
+#   docker compose up --build        # both services
+#   curl -s localhost:8000/health    # -> {"status":"ok","data_mode":"sample",...}
+#   open http://localhost:8501       # the five-page dashboard
+#
+# The `pipeline` service builds the warehouse and the four deliverables into the
+# shared volumes before either server starts. Without it the API would come up
+# reporting every optional table missing, and the dashboard would show five
+# "run mypgx etl" notices — technically working, and useless.
+
+name: mypgx-risk-predictor
+
+services:
+  # -------------------------------------------------------------------------
+  # One-shot: build everything the two servers read.
+  # -------------------------------------------------------------------------
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mypgx-risk-predictor:latest
+    command: ["mypgx", "all"]
+    environment:
+      MYPGX_DATA_MODE: sample
+      MYPGX_LOG_LEVEL: INFO
+    volumes:
+      - processed:/app/data/processed
+      - outputs:/app/outputs
+    restart: "no"
+
+  # -------------------------------------------------------------------------
+  # FastAPI
+  # -------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mypgx-risk-predictor:latest
+    command:
+      ["uvicorn", "mypgx.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MYPGX_DATA_MODE: sample
+      # Only the dashboard's origin. Published on the loopback interface only,
+      # so neither service is reachable from outside the host by default.
+      MYPGX_CORS_ORIGINS: "http://localhost:8501,http://127.0.0.1:8501"
+    volumes:
+      # Read-only: the API serves what the pipeline wrote and must not be able
+      # to rewrite it. A request that could mutate the warehouse would make two
+      # identical requests capable of disagreeing.
+      - processed:/app/data/processed:ro
+      - outputs:/app/outputs:ro
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # Streamlit
+  # -------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mypgx-risk-predictor:latest
+    command:
+      - streamlit
+      - run
+      - app/streamlit_app.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      MYPGX_DATA_MODE: sample
+      # false: the dashboard reads data/processed directly, so it works whether
+      # or not the API is healthy. Set true to route it through the service.
+      MYPGX_APP_USE_API: "false"
+      MYPGX_API_HOST: api
+      MYPGX_API_PORT: "8000"
+    volumes:
+      - processed:/app/data/processed:ro
+      - outputs:/app/outputs:ro
+    depends_on:
+      pipeline:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "--fail",
+          "--silent",
+          "http://127.0.0.1:8501/_stcore/health",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  processed:
+  outputs:

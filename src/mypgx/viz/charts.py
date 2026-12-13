@@ -30,6 +30,7 @@ __all__ = [
     "IMPUTED_MARKER",
     "SYNTHETIC_BANNER",
     "data_mode_note",
+    "export_headline_figures",
     "imputation_caption",
     "polypharmacy_waterfall",
     "priority_bar_chart",
@@ -579,7 +580,14 @@ def polypharmacy_waterfall(
     return figure
 
 
-def write_figure(figure: Any, path: Path, *, inline_js: bool = True) -> Path:
+def write_figure(
+    figure: Any,
+    path: Path,
+    *,
+    inline_js: bool = True,
+    width: int = 1200,
+    height: int = 600,
+) -> Path:
     """Write a Plotly figure to disk.
 
     Parameters
@@ -588,11 +596,13 @@ def write_figure(figure: Any, path: Path, *, inline_js: bool = True) -> Path:
         Figure to write.
     path : pathlib.Path
         Destination. ``.html`` writes an interactive figure; any other suffix is
-        passed to Plotly's static image writer.
+        passed to Plotly's static image writer, which needs ``kaleido``.
     inline_js : bool, optional
         Embed plotly.js in the HTML rather than linking a CDN. Default True: the
         project is specified to run on a laptop with no cloud, and a chart that
         renders only with a network connection would break that.
+    width, height : int, optional
+        Pixel size for a static export. Ignored for HTML, which is responsive.
 
     Returns
     -------
@@ -607,7 +617,133 @@ def write_figure(figure: Any, path: Path, *, inline_js: bool = True) -> Path:
             full_html=True,
             config={"displaylogo": False},
         )
-    else:  # pragma: no cover - needs the optional kaleido backend
-        figure.write_image(path)
+    else:
+        figure.write_image(path, width=width, height=height)
     logger.info("Wrote figure %s (%d bytes)", path.name, path.stat().st_size)
     return path
+
+
+def export_headline_figures(cfg: Config) -> dict[str, Path]:
+    """Render one headline figure per deliverable into the committed docs tree.
+
+    Parameters
+    ----------
+    cfg : Config
+        Active configuration.
+
+    Returns
+    -------
+    dict of str to pathlib.Path
+        Deliverable name to the written PNG.
+
+    Notes
+    -----
+    ``outputs/figures`` is gitignored, and GitHub cannot render an image a clone
+    does not carry, so the README's figures are written to ``docs/figures``
+    instead. They come from the **same builders** the app and the API use, so a
+    figure in the README and the same figure in the dashboard cannot drift; only
+    the destination differs.
+
+    The polypharmacy waterfall needs per-drug marginals, which the published
+    regimen table does not carry, so one cohort is simulated here. Everything
+    else is read from what the pipeline already wrote.
+    """
+    from mypgx.etl.build_warehouse import read_table
+
+    out_dir = cfg.path("docs_figures")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: dict[str, Path] = {}
+
+    risk_gap = read_table(cfg, "risk_gap")
+    written["risk_gap"] = write_figure(
+        risk_gap_grouped_bar(risk_gap, cfg), out_dir / "risk_gap.png", width=1300, height=640
+    )
+    written["risk_ratio_forest"] = write_figure(
+        risk_ratio_forest(risk_gap, cfg, max_rows=15),
+        out_dir / "risk_ratio_forest.png",
+        width=1300,
+        height=620,
+    )
+
+    written["polypharmacy"] = write_figure(
+        _regimen_waterfall(cfg), out_dir / "polypharmacy_waterfall.png", width=1200, height=560
+    )
+
+    priority = read_table(cfg, "priority_index")
+    written["priority_index"] = write_figure(
+        priority_bar_chart(priority, cfg), out_dir / "priority_index.png", width=1300, height=560
+    )
+
+    # Deliverable 3's figures are matplotlib, already rendered by `mypgx train`
+    # and `mypgx explain`; they are copied rather than redrawn.
+    import shutil
+
+    for key, source in (
+        ("model_pr_curves", cfg.path("figures") / "model" / "pr_curves.png"),
+        ("model_shap_bar", cfg.path("figures") / "shap" / "shap_bar.png"),
+    ):
+        if source.is_file():
+            target = out_dir / source.name
+            shutil.copy2(source, target)
+            written[key] = target
+        else:
+            logger.warning(
+                "%s is absent; run 'mypgx train' and 'mypgx explain' before "
+                "'mypgx report' to include it in the README.",
+                source.name,
+            )
+
+    logger.info("Wrote %d headline figures to %s", len(written), out_dir)
+    return written
+
+
+def _regimen_waterfall(cfg: Config) -> Any:
+    """Build the README's polypharmacy waterfall for the post-PCI regimen.
+
+    Parameters
+    ----------
+    cfg : Config
+        Active configuration.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+        The waterfall for the first canonical regimen in the first Malaysian
+        cohort, which is the example the README's narrative uses.
+    """
+    from mypgx.config import rng
+    from mypgx.etl.build_warehouse import read_table
+    from mypgx.polypharmacy.engine import assess_regimen, joint_risk_from_cohort
+    from mypgx.polypharmacy.regimens import canonical_regimens
+    from mypgx.simulation.monte_carlo import simulate_cohort
+
+    annotations = read_table(cfg, "gene_drug_annotations")
+    loci = read_table(cfg, "risk_loci")
+    cohort_name = str(cfg.get("cohorts.malaysian")[0])
+    cohort = simulate_cohort(
+        loci,
+        cohort_name,
+        int(cfg.get("simulation.n_patients_per_cohort")),
+        cfg.gene_risk_models,
+        rng(cfg.seed),
+        intermediate_weight=float(cfg.get("simulation.intermediate_weight")),
+        seed=cfg.seed,
+    )
+    regimen = canonical_regimens()[0]
+    drugs = [drug for drug in regimen.drugs if drug in set(annotations["drug"].astype(str))]
+    result = assess_regimen(drugs, cohort, annotations, cfg, rng(cfg.seed))
+
+    steps: list[tuple[str, float]] = []
+    running = 0.0
+    for index in range(len(drugs)):
+        cumulative = joint_risk_from_cohort(drugs[: index + 1], cohort, annotations)
+        steps.append((drugs[index], cumulative - running))
+        running = cumulative
+
+    return polypharmacy_waterfall(
+        steps,
+        result.p_at_least_one,
+        result.p_naive_independent,
+        cfg,
+        cohort=cohort_name.capitalize(),
+    )

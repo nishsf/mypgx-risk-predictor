@@ -31,6 +31,7 @@ uvicorn[standard]>=0.29
 pydantic>=2.6
 streamlit>=1.33
 plotly>=5.20
+kaleido>=0.2          # Plotly static export, for the committed README figures
 
 # --- Engineering ------------------------------------------------------------
 pyyaml>=6.0

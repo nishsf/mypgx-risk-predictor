@@ -1,0 +1,57 @@
+# Keep the build context small and the image free of anything local.
+#
+# data/seed/ and data/sample/ are deliberately NOT ignored: the committed
+# synthetic dataset is what lets a container run end to end with zero downloads.
+
+# --- Secrets and local environment -------------------------------------------
+# .env is excluded even though it is gitignored: a build context is assembled
+# from the working tree, not from git, so an untracked .env would otherwise be
+# copied into the image.
+.env
+.env.local
+*.pem
+*.key
+
+# --- Version control and CI ----------------------------------------------------
+.git/
+.gitattributes
+.github/
+
+# --- Virtualenvs and caches ----------------------------------------------------
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- Generated artifacts --------------------------------------------------------
+# Rebuilt inside the container by the `pipeline` service, so shipping a local
+# copy would only risk serving stale figures.
+# The instructions themselves stay, so an in-container error that points at
+# data/raw/README.md points at a file that is actually there.
+data/raw/*
+!data/raw/README.md
+data/processed/
+outputs/
+notebooks/.ipynb_checkpoints/
+
+# --- Editors and OS ----------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Documents not needed at run time --------------------------------------------
+*.pdf
+docs/figures/

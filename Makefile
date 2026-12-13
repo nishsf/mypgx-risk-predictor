@@ -11,7 +11,7 @@ MYPGX  := $(VENV)/bin/mypgx
 
 .DEFAULT_GOAL := help
 .PHONY: help install lint typecheck test coverage check-data etl simulate polypharmacy \
-        train explain policy api app all clean freeze
+        train explain policy report api app all docker docker-down clean freeze
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -69,8 +69,18 @@ api:  ## Phase 7: serve the FastAPI app on :8000
 app:  ## Phase 8: serve the Streamlit dashboard on :8501
 	$(PY) -m streamlit run app/streamlit_app.py
 
+report:  ## Phase 10: refresh the README figures in docs/figures
+	$(MYPGX) report
+
 all:  ## Run the entire pipeline end to end
 	$(MYPGX) all
+
+docker:  ## Phase 10: build the image and serve the API and the dashboard
+	docker compose up -d --build
+	@echo "api -> http://127.0.0.1:8000/docs   app -> http://127.0.0.1:8501"
+
+docker-down:  ## Stop the containers and remove the volumes
+	docker compose down -v
 
 clean:  ## Remove generated artifacts and caches (keeps data/seed and data/sample)
 	rm -rf .pytest_cache .mypy_cache .ruff_cache htmlcov .coverage

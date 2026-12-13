@@ -17,7 +17,8 @@ param(
     [Parameter(Position = 0)]
     [ValidateSet('help', 'install', 'freeze', 'lint', 'typecheck', 'test',
         'coverage', 'check-data', 'etl', 'simulate', 'polypharmacy', 'train',
-        'explain', 'policy', 'api', 'app', 'all', 'clean')]
+        'explain', 'policy', 'report', 'api', 'app', 'all', 'docker',
+        'docker-down', 'clean')]
     [string]$Target = 'help',
 
     # Base interpreter used to create the virtualenv. Python 3.13 is the default
@@ -63,6 +64,9 @@ MyPGx Risk Predictor — available targets
   train         Phase 5: train and calibrate the actionability classifiers
   explain       Phase 5: SHAP global and local explanations
   policy        Phase 6: National Screening Priority Index
+  report        Phase 10: refresh the README figures in docs/figures
+  docker        Phase 10: docker compose up -d --build
+  docker-down   Phase 10: docker compose down -v
   api           Phase 7: serve the FastAPI app on :8000
   app           Phase 8: serve the Streamlit dashboard on :8501
   all           Run the entire pipeline end to end
@@ -96,6 +100,13 @@ MyPGx Risk Predictor — available targets
             Invoke-Step $py @('-m', 'coverage', 'report', "--include=*/$package/*", '--fail-under=95')
         }
     }
+    'docker' {
+        Invoke-Step 'docker' @('compose', 'up', '-d', '--build')
+        Write-Host 'api -> http://127.0.0.1:8000/docs   app -> http://127.0.0.1:8501'
+    }
+    'docker-down' {
+        Invoke-Step 'docker' @('compose', 'down', '-v')
+    }
     'api' {
         Assert-Venv
         Invoke-Step $py @('-m', 'uvicorn', 'mypgx.api.main:app', '--host', '127.0.0.1',
@@ -116,7 +127,8 @@ MyPGx Risk Predictor — available targets
         }
     }
     default {
-        # check-data | etl | simulate | polypharmacy | train | explain | policy | all
+        # check-data | etl | simulate | polypharmacy | train | explain | policy
+        # | report | all
         Assert-Venv
         Invoke-Step $mypgx @($Target)
     }

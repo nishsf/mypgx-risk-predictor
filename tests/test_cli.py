@@ -320,15 +320,121 @@ def test_no_arguments_prints_the_help(staging: Path) -> None:
     assert "polypharmacy" in result.output
 
 
-def test_all_is_still_unimplemented_and_says_so(staging: Path) -> None:
-    """`mypgx all` is wired in Phase 10; until then it must name the phase.
+def test_all_refuses_to_build_on_unverified_inputs(
+    staging: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`mypgx all` runs check-data first and stops when it fails.
 
-    Reported rather than quietly accepted: a command that exits 0 without doing
-    anything is worse than one that refuses.
+    Building on inputs that failed verification is how a pipeline produces
+    numbers that look plausible and are wrong. The refusal is cheap to test in
+    real mode, where the manual downloads are absent by design.
     """
+    monkeypatch.setenv("MYPGX_DATA_MODE", "real")
     result = _invoke(["all"], staging)
-    assert result.exit_code == 2
-    assert "Phase" in result.output
+    assert result.exit_code == 1
+    assert "refusing to build on unverified inputs" in result.output
+
+
+@pytest.fixture(scope="module")
+def after_all(
+    project_root: Path, tmp_path_factory: pytest.TempPathFactory
+) -> object:
+    """Run `mypgx all` once, into its own tree.
+
+    Definition of done #1 is that this command runs the whole pipeline end to
+    end and exits 0, so the suite runs it rather than inspecting it. A separate
+    staging tree keeps it from racing the per-stage fixtures above.
+    """
+    import os
+
+    import yaml
+
+    out = tmp_path_factory.mktemp("cli-all")
+    raw = yaml.safe_load((project_root / "config.yaml").read_text(encoding="utf-8"))
+    raw["paths"] = {
+        **raw["paths"],
+        "data_processed": str(out / "processed"),
+        "duckdb": str(out / "processed" / "mypgx.duckdb"),
+        "outputs": str(out / "outputs"),
+        "figures": str(out / "outputs" / "figures"),
+        "tables": str(out / "outputs" / "tables"),
+        "models": str(out / "outputs" / "models"),
+        "reports": str(out / "outputs" / "reports"),
+    }
+    config_path = project_root / "config.cli-all.yaml"
+    config_path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    previous = Path.cwd()
+    os.chdir(project_root)
+    try:
+        return runner.invoke(app, ["all", "--config", str(config_path)])
+    finally:
+        os.chdir(previous)
+        config_path.unlink(missing_ok=True)
+
+
+def test_all_runs_the_whole_pipeline_and_exits_zero(after_all: object) -> None:
+    """DEFINITION OF DONE #1: end to end, under five minutes, exit 0."""
+    result = after_all
+    assert result.exit_code == 0, result.output  # type: ignore[attr-defined]
+    output = result.output  # type: ignore[attr-defined]
+    assert "all: OK" in output
+    for stage in ("etl", "simulate", "polypharmacy", "train", "explain", "policy"):
+        assert f"=== {stage} ===" in output, stage
+    assert "STAGE TIMINGS" in output
+    assert "TOTAL" in output
+
+
+def test_all_shouts_that_the_output_is_synthetic(after_all: object) -> None:
+    """A pipeline run must not end quietly in sample mode."""
+    output = after_all.output  # type: ignore[attr-defined]
+    assert "SYNTHETIC" in output
+    assert "data/raw/README.md" in output
+
+
+def test_all_completes_within_the_five_minute_budget(after_all: object) -> None:
+    """The project targets five minutes on the sample dataset; it reports its own."""
+    import re
+
+    output = after_all.output  # type: ignore[attr-defined]
+    match = re.search(r"all: OK in ([\d.]+)s", output)
+    assert match, output
+    assert float(match.group(1)) < 300.0, match.group(1)
+
+
+def test_all_wires_every_stage_in_dependency_order(staging: Path) -> None:
+    """The stage list and the implemented builders must not drift apart.
+
+    The pipeline itself is executed end to end by the reproducibility proof,
+    which runs all six builders twice; this asserts the CLI calls the same six,
+    in the order each stage's inputs require.
+    """
+    import inspect
+
+    from mypgx.cli import run_all
+
+    source = inspect.getsource(run_all)
+    order = [
+        source.index(f'("{name}"')
+        for name in (
+            "etl",
+            "simulate",
+            "polypharmacy",
+            "train",
+            "explain",
+            "policy",
+        )
+    ]
+    assert order == sorted(order), "stages are not wired in dependency order"
+    assert "--skip-checks" in source
+
+
+def test_report_writes_the_readme_figures(staging: Path, project_root: Path) -> None:
+    """`mypgx report` refreshes the committed figures the README links to."""
+    result = _invoke(["report"], staging)
+    assert result.exit_code == 0, result.output
+    assert "report: OK" in result.output
+    assert "risk_gap.png" in result.output
+    assert (project_root / "docs" / "figures" / "risk_gap.png").is_file()
 
 
 def test_every_command_is_registered(staging: Path) -> None:

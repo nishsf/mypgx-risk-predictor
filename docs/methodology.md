@@ -95,6 +95,64 @@ than reporting a probability built on it. That guard caught a real defect on its
 first execution — gnomAD spells the VKORC1 promoter variant `-1639G>A` where
 CPIC writes `-1639A`, and both had survived de-duplication.
 
+#### Derivation, and the four assumptions it rests on
+
+Hardy-Weinberg follows from one premise: that at a biallelic locus, the two
+alleles a person carries are **independent draws** from the population's allele
+pool. If allele *A* has frequency *p* and *a* has frequency *q = 1 - p*, then
+
+```
+P(AA) = p x p = p^2
+P(Aa) = p x q + q x p = 2pq     (two orderings, one genotype)
+P(aa) = q x q = q^2
+```
+
+and these sum to `(p + q)^2 = 1`. A test asserts that sum over 1,000 random *q*.
+
+Independence of the two draws is doing all the work, and it requires:
+
+1. **Random mating** with respect to the locus.
+2. **No selection** on any genotype at the locus.
+3. **No mutation or migration** changing allele frequencies between generations.
+4. **A large population**, so sampling drift is negligible.
+
+#### Where those assumptions fail here, and what it costs
+
+**Population structure is the big one.** Malaysia is not one randomly mating
+population; it is three largely endogamous communities plus admixture. Modelling
+each cohort separately is precisely the mitigation — within-cohort mating is far
+closer to random than within-country mating — but residual structure remains, and
+the **Wahlund effect** means that pooling structured subpopulations *deficits*
+heterozygotes relative to HWE. So a national figure computed as a share-weighted
+mean of cohort probabilities (Phase 6) slightly **overstates** heterozygote
+frequency and therefore, under `additive_intermediate`, slightly overstates risk.
+The direction is known; the magnitude is not.
+
+**Consanguinity** raises homozygosity above `q^2` in any community where it
+occurs, which for a `recessive` model understates risk and for a
+`dominant_carrier` model leaves it unchanged (the carrier probability `1 - p^2`
+is less sensitive to inbreeding than `q^2` is).
+
+**Recent admixture** breaks the independence of draws directly: a first-generation
+admixed individual's two alleles come from two different allele pools.
+
+**Selection at HLA-B is not negligible.** HLA loci are under balancing selection
+from pathogen pressure, which is why they are so polymorphic. HWE still describes
+the genotype distribution adequately within a generation, which is all this
+project needs, but the assumption of selective neutrality is formally false there
+rather than merely approximate.
+
+Where a source reports **observed genotype counts** rather than allele
+frequencies, `hwe_chisq_test` checks the assumption instead of assuming it, on
+one degree of freedom (three genotype classes, minus one for the estimated
+allele frequency, minus one for the constraint that they sum to the total). The
+test reports `is_degenerate` for a monomorphic sample, where the statistic is
+undefined, and `in_equilibrium` is deliberately asymmetric: failing to reject is
+not evidence of equilibrium, particularly in a small sample. No source in the
+committed dataset reports genotype counts, so the test currently stands ready
+rather than running — which is itself worth stating, since a reader might
+otherwise assume it had been applied.
+
 ### Monte Carlo cohorts
 
 100,000 synthetic patients per cohort, each locus drawn as `Binomial(2, q)` into
@@ -120,6 +178,25 @@ chromosomes the publisher actually typed. Where a publisher recorded no sample
 size, the interval is `(0, 1)` and `ci_method` says
 `uninformative_no_source_sample_size`: a locus of unknown precision is reported
 as such rather than given a narrow interval it has not earned.
+
+#### Why the bootstrap resamples source allele counts
+
+The alternative — bootstrapping the 100,000 simulated patients — would answer the
+wrong question. Monte Carlo noise is an artefact of *this run*: it shrinks as
+`n_patients_per_cohort` grows and vanishes entirely in the analytic limit, so an
+interval built from it would narrow by simply simulating more patients, which
+tells a reader nothing about the population.
+
+The real uncertainty is in the **input frequency**. A frequency of 0.12 measured
+on 2n = 100 chromosomes and the same 0.12 measured on 2n = 10,000 are not equally
+trustworthy, and resampling `Binomial(2n, q)` is what distinguishes them. A test
+asserts the interval narrows as `sample_size_2n` grows, and another checks its
+width tracks the binomial standard error.
+
+This also makes the missing-sample-size case honest. A publisher who reports a
+frequency without a denominator has given no basis for any interval, so the
+pipeline reports `(0, 1)` and labels the method, rather than inventing a
+plausible-looking width.
 
 ### Two measures of the gap
 

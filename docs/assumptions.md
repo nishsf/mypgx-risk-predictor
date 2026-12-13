@@ -905,4 +905,97 @@ the code.
 
 ---
 
-*Assumptions for Phase 10 are appended to this file as that phase lands.*
+## Phase 10 — packaging, Docker and the README
+
+### A10.1 The image is `python:3.13-slim`, not the specified 3.11
+
+The build prompt specifies `python:3.11-slim`. The image is pinned to **3.13**
+instead, for a reason that only appeared once the lock file existed:
+`requirements.lock.txt` was frozen under Python 3.13, and several of its pins
+(pandas 3.x, numpy 2.5.x) publish no wheels for 3.11. A 3.11 image would either
+fail to build or — worse, because it is quieter — resolve to *different*
+versions, which defeats the entire purpose of having a lock file.
+
+The project's declared floor stays `requires-python = ">=3.10"`; what is pinned
+is the **image**, to the interpreter the lock file was produced under. The
+reasoning is in the Dockerfile itself, where someone changing the base image will
+read it, and a test asserts the explanation is still there.
+
+### A10.2 Compose has three services, not two
+
+The prompt names `api` and `app`. A third, `pipeline`, runs `mypgx all` into the
+shared volumes and exits before either server starts.
+
+Without it `docker compose up` would bring up an API reporting every optional
+table missing and a dashboard showing five "run `mypgx etl`" notices — technically
+satisfying "both services come up", and useless. The servers then mount those
+volumes **read-only**, which is not decoration: a request that could rewrite the
+warehouse would make two identical requests capable of disagreeing, which is the
+same reproducibility failure the API's startup loading exists to prevent (A7.3).
+
+Both ports are published on `127.0.0.1` only. A research prototype returning
+population health figures has no business listening on every interface the moment
+someone types `docker compose up`.
+
+### A10.3 README figures are written to `docs/figures/`, not linked from `outputs/`
+
+`outputs/figures` is gitignored, and GitHub resolves relative links against the
+repository, so a README linking there renders broken images for every reader but
+the author. `mypgx report` therefore writes the headline figures to
+`docs/figures/`, which is committed.
+
+They come from the **same builders** the app and the API use — only the
+destination differs — so a figure in the README cannot drift from the same figure
+in the dashboard. A test asserts every README image lives under `docs/figures/`
+and is a real file of non-trivial size.
+
+Static export needs `kaleido`, now a declared dependency. The alternative was a
+parallel matplotlib renderer for the same four charts, which would have
+reintroduced exactly the drift that keeping all figures in one module prevents.
+
+### A10.4 What Phase 10 could not verify here
+
+`docker compose up` was **not run**: Docker is not installed on the build
+machine, and nothing in this phase pretends otherwise. What *was* verified
+mechanically: the compose file parses and declares the services, ports, read-only
+mounts, healthchecks and dependency ordering claimed above; the Dockerfile is
+multi-stage with no toolchain in the runtime layer, switches to a non-root user
+before `CMD`, installs from the lock file with `--no-deps`, and healthchecks an
+endpoint that exists and is served by the app its `CMD` starts; `.dockerignore`
+excludes `.env` and the generated artifacts while keeping the committed inputs
+that make a zero-download container possible.
+
+What remains unverified is the build itself — that `pip install -r
+requirements.lock.txt` succeeds on `python:3.13-slim`, and that the three
+services come up in order. The command is in the README; a reader with Docker can
+run it in under a minute. Reporting it as passing would have been the one
+genuinely dishonest line available in this project.
+
+### A10.5 `mypgx all` stops at the first failure
+
+Each stage reads what the previous one wrote, so the order is fixed and the run
+aborts rather than continuing. A later stage reading a half-written warehouse
+would not crash: it would report numbers that look plausible and are wrong, which
+is the worst available failure mode for this project.
+
+`all` also refuses to start when `check-data` fails, rather than building on
+unverified inputs. `--skip-checks` exists for a developer iterating on a known-
+good tree and says "not recommended" in its own help text.
+
+`all` deliberately does **not** run `mypgx report`. The README figures are
+committed artifacts, and regenerating them on every pipeline run would churn the
+repository on every `make all`.
+
+### A10.6 The disclaimer chain is tested as a mechanism, not as a string
+
+Four surfaces must carry byte-identical text: `docs/disclaimer.md`, the README,
+`/disclaimer`, and every app page. Asserting that each *contains* the words would
+pass for a hard-coded copy that drifts the moment the source file changes, so the
+tests check the mechanism instead — the app component must reference
+`cfg.disclaimer` and must **not** contain the literal text, and no `.py` file in
+the repository may contain it. Documents may quote it, but a test normalises
+whitespace and requires the quote to be exact.
+
+---
+
+*The build is complete. Any further assumption belongs to whatever comes next.*

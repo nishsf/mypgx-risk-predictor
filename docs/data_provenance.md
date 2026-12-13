@@ -39,6 +39,59 @@ against `ProvenanceSchema`.
 Reproduce these in the README and anywhere results are presented. The PharmGKB
 and AFND attributions are licence conditions, not courtesies.
 
+**PharmGKB.** Whirl-Carrillo M, Huddart R, Gong L, Sangkuhl K, Thorn CF, Whaley
+R, Klein TE. "An Evidence-Based Framework for Evaluating Pharmacogenomics
+Knowledge for Personalized Medicine." *Clinical Pharmacology & Therapeutics*
+110(3):563-572 (2021). PharmGKB data are made available under the **Creative
+Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0)**;
+<https://www.pharmgkb.org>.
+*Licence condition:* any redistributed table derived from PharmGKB data must
+carry the same CC BY-SA 4.0 licence and this attribution. That includes the
+`gene_drug_annotations` table and anything downstream of it.
+
+**CPIC.** Clinical Pharmacogenetics Implementation Consortium;
+<https://cpicpgx.org>. CPIC is funded by the US National Institutes of Health.
+Cite the **specific gene-drug guideline** consumed, not the consortium alone --
+for this project's five genes those are the CPIC guidelines for
+clopidogrel/CYP2C19, warfarin/CYP2C9-VKORC1, statins/SLCO1B1, allopurinol/HLA-B
+and carbamazepine/HLA-B, each with its own DOI and version date.
+
+**AFND.** Gonzalez-Galarza FF, McCabe A, Santos EJMD, Jones J, Takeshita L,
+Ortega-Rivera ND, Cid-Pavon GMD, Ramsbottom K, Ghattaoraya G, Alfirevic A,
+Middleton D, Jones AR. "Allele frequency net database (AFND) 2020 update: gold-
+standard data classification, open access genotype data and new query tools."
+*Nucleic Acids Research* 48(D1):D783-D788 (2020);
+<http://www.allelefrequencies.net>.
+*Licence condition:* cite **both** AFND and the original study behind each
+population sample set used. AFND is an aggregator; the measurement belongs to
+the contributing study, and citing only the aggregator misattributes it.
+
+**gnomAD.** Chen S, Francioli LC, Goodrich JK, Collins RL, Kanai M, Wang Q, et
+al. "A genomic mutational constraint map using variation in 76,156 human
+genomes." *Nature* 625:92-100 (2024); <https://gnomad.broadinstitute.org>.
+Released for free use without restriction, with a request to cite the flagship
+publication. Record the **version** of each extract (for example v4.1) in
+`provenance.csv`: allele frequencies change between releases, and a figure
+without a version is not reproducible.
+
+**DOSM / OpenDOSM.** Department of Statistics Malaysia, population and
+demography releases; <https://open.dosm.gov.my>. Attribute the Department of
+Statistics Malaysia and record the reference year.
+
+**NHMS.** National Health and Morbidity Survey, Institute for Public Health,
+Ministry of Health Malaysia. Cite the specific survey report and year, since the
+prevalence of every indication in this project is survey-year-specific.
+
+### What this project adds, and under what terms
+
+The code is MIT (see `LICENSE`). The **derived tables are not**: anything
+containing PharmGKB-derived evidence levels inherits CC BY-SA 4.0. In practice
+that means `gene_drug_annotations.parquet`, `risk_gap.parquet`,
+`priority_index.parquet` and the CSVs built from them are share-alike when the
+pipeline runs in `real` mode. In `sample` mode they contain no third-party data
+at all -- the synthetic rows are this project's own invention, and are labelled
+as such precisely so the distinction stays legible.
+
 ---
 
 ## Synthetic sample dataset

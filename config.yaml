@@ -26,6 +26,10 @@ paths:
   tables: outputs/tables
   models: outputs/models
   reports: outputs/reports
+  # Headline figures for the README. Unlike `figures`, this directory IS
+  # committed: GitHub cannot render an image that is gitignored, so the four
+  # deliverables' figures have to live somewhere a clone carries.
+  docs_figures: docs/figures
 
 # "sample" -> ETL reads data/sample (synthetic, committed, zero downloads).
 # "real"   -> ETL reads data/raw (requires the manual downloads in

@@ -16,6 +16,8 @@ Examples
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from typing import Annotated, cast
 
 import pandas as pd
@@ -401,11 +403,119 @@ def policy(config: ConfigOption = "config.yaml") -> None:
     typer.secho(f"policy: OK in {elapsed / 1000:.2f}s", fg=typer.colors.GREEN, bold=True)
 
 
+@app.command()
+def report(config: ConfigOption = "config.yaml") -> None:
+    """Render the README's headline figures into the committed docs tree.
+
+    ``outputs/figures`` is gitignored and GitHub cannot render an image a clone
+    does not carry, so the four deliverables' figures are written to
+    ``docs/figures`` as well. They come from the same builders the app and the
+    API use, so the README and the dashboard cannot show different charts.
+    """
+    cfg = _bootstrap(config)
+    from mypgx.viz.charts import export_headline_figures
+
+    started = time.perf_counter()
+    written = export_headline_figures(cfg)
+    for name, path in sorted(written.items()):
+        typer.echo(f"  {name:<20}{path.name}")
+    typer.echo(f"\nFigures: {cfg.path('docs_figures')}")
+    typer.secho(
+        f"report: OK in {time.perf_counter() - started:.2f}s",
+        fg=typer.colors.GREEN,
+        bold=True,
+    )
+
+
 @app.command(name="all")
-def run_all(config: ConfigOption = "config.yaml") -> None:
-    """Run the full pipeline: check-data, etl, simulate, polypharmacy, train, explain, policy."""
-    _bootstrap(config)
-    _not_yet("all", 2)
+def run_all(
+    config: ConfigOption = "config.yaml",
+    skip_checks: Annotated[
+        bool,
+        typer.Option(
+            "--skip-checks",
+            help="Skip the input verification step. Not recommended.",
+        ),
+    ] = False,
+) -> None:
+    """Run the full pipeline: check-data, etl, simulate, polypharmacy, train, explain, policy.
+
+    Each stage reads what the previous one wrote, so the order is fixed. The
+    run stops at the first failure rather than carrying on with a half-built
+    warehouse: a later stage reading a partial table would report numbers that
+    look plausible and are not.
+    """
+    cfg = _bootstrap(config)
+
+    if not skip_checks:
+        report_ = check_inputs(cfg)
+        if not report_.ok:
+            typer.secho(
+                "check-data failed; refusing to build on unverified inputs. Run "
+                "'mypgx check-data' for the detail.",
+                fg=typer.colors.RED,
+                bold=True,
+                err=True,
+            )
+            raise typer.Exit(code=1)
+        typer.secho(
+            f"check-data: {len(report_.checks)} input file(s) verified "
+            f"(mode={report_.data_mode})",
+            fg=typer.colors.GREEN,
+        )
+
+    stages: list[tuple[str, Callable[[Config], dict[str, object]]]] = [
+        ("etl", build_warehouse),  # type: ignore[list-item]
+        ("simulate", build_simulation),
+        ("polypharmacy", build_polypharmacy),
+        ("train", build_training),
+        ("explain", build_explanations),
+        ("policy", build_policy),
+    ]
+
+    started = time.perf_counter()
+    timings: list[tuple[str, float, str]] = []
+    for name, stage in stages:
+        stage_started = time.perf_counter()
+        typer.secho(f"\n=== {name} ===", bold=True)
+        summary = stage(cfg)
+        elapsed = time.perf_counter() - stage_started
+        headline = ", ".join(
+            f"{key}={value:,}" if isinstance(value, int) else f"{key}={value}"
+            for key, value in list(summary.items())[:4]
+            if not key.startswith("_")
+        )
+        timings.append((name, elapsed, headline))
+        typer.echo(f"{name}: {headline}")
+
+    total = time.perf_counter() - started
+    typer.echo("\nSTAGE TIMINGS")
+    width = max(len(name) for name, _, _ in timings) + 2
+    for name, elapsed, _ in timings:
+        typer.echo(f"  {name:<{width}}{elapsed:>7.2f}s")
+    typer.echo(f"  {'TOTAL':<{width}}{total:>7.2f}s")
+
+    budget = 300.0
+    if total > budget:
+        typer.secho(
+            f"\nThe pipeline took {total:.0f}s, over the {budget:.0f}s budget the "
+            "project targets for the sample dataset.",
+            fg=typer.colors.YELLOW,
+            err=True,
+        )
+    typer.secho(
+        f"\nall: OK in {total:.2f}s - the warehouse and all four deliverables "
+        "are built. Run 'mypgx report' to refresh the README figures.",
+        fg=typer.colors.GREEN,
+        bold=True,
+    )
+    if cfg.data_mode == "sample":
+        typer.secho(
+            "Every number produced by this run is SYNTHETIC. See "
+            "data/raw/README.md to run on real sourced data.",
+            fg=typer.colors.RED,
+            bold=True,
+        )
 
 
 def main() -> None:
