@@ -6,11 +6,12 @@ Population-level pharmacogenomic drug-incompatibility risk analytics for
 Malaysia's multi-ethnic population (Malay, Chinese, Indian), benchmarked against
 European reference cohorts.
 
-> **Build status: Phase 7 of 10 complete** (scaffold and configuration; manual
+> **Build status: Phase 8 of 10 complete** (scaffold and configuration; manual
 > download instructions, schemas and the synthetic sample dataset; ETL and the
 > DuckDB warehouse; Hardy-Weinberg, Monte Carlo cohorts and the risk gap; the
 > polypharmacy engine; the actionability classifier with SHAP; the National
-> Screening Priority Index; the FastAPI service). The full README — problem statement, the four
+> Screening Priority Index; the FastAPI service; the
+> Streamlit dashboard). The full README — problem statement, the four
 > deliverables with figures, every formula, results, limitations and licence
 > citations — is written in Phase 10. See `docs/` for the documentation that
 > exists so far.
@@ -66,7 +67,13 @@ Then serve it:
 ```bash
 uvicorn mypgx.api.main:app --reload     # read http://127.0.0.1:8000/docs
 curl -s localhost:8000/health | jq .data_mode     # "sample" on a fresh clone
+
+streamlit run app/streamlit_app.py      # the five-page dashboard on :8501
 ```
+
+The dashboard reads `data/processed/` and `outputs/` directly and does **not**
+need the API running. Set `app.use_api: true` to route it through the service
+instead, so both deliverables are demonstrable from one codebase.
 
 ## Privacy boundary
 

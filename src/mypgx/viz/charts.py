@@ -26,7 +26,17 @@ from mypgx.logging_utils import get_logger
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from mypgx.config import Config
 
-__all__ = ["SYNTHETIC_BANNER", "data_mode_note", "priority_bar_chart", "write_figure"]
+__all__ = [
+    "IMPUTED_MARKER",
+    "SYNTHETIC_BANNER",
+    "data_mode_note",
+    "imputation_caption",
+    "polypharmacy_waterfall",
+    "priority_bar_chart",
+    "risk_gap_grouped_bar",
+    "risk_ratio_forest",
+    "write_figure",
+]
 
 logger = get_logger(__name__)
 
@@ -34,6 +44,68 @@ logger = get_logger(__name__)
 SYNTHETIC_BANNER = (
     "SYNTHETIC SAMPLE DATA — illustrative only, not a population estimate"
 )
+
+#: Appended to the label of any series resting on an imputed frequency. A
+#: footnote is easy to miss; a mark on the bar itself is not.
+IMPUTED_MARKER = " \u2731"
+
+#: Colour per cohort, fixed here so the same cohort is the same colour on every
+#: page and in every report.
+COHORT_COLOURS: dict[str, str] = {
+    "malay": "#1b6ca8",
+    "chinese": "#c0392b",
+    "indian": "#d4870c",
+    "national": "#6c3483",
+    "european": "#5d6d7e",
+}
+
+
+def imputation_caption(frequencies: pd.DataFrame, genes: list[str] | None = None) -> str:
+    """Name the proxies standing in for Malaysian measurements.
+
+    Parameters
+    ----------
+    frequencies : pandas.DataFrame
+        ``allele_frequencies``, carrying ``is_imputed`` and
+        ``imputation_note``.
+    genes : list of str, optional
+        Restrict to these genes. All genes when omitted.
+
+    Returns
+    -------
+    str
+        A caption naming each distinct proxy, or ``""`` when nothing in scope
+        was imputed.
+
+    Notes
+    -----
+    Required beside every chart that uses an imputed frequency. The marker on
+    the series says *that* a proxy was used; this caption says *which*, which
+    is the part a reader needs to judge how far to trust the figure.
+    """
+    if frequencies.empty or "is_imputed" not in frequencies.columns:
+        return ""
+    scoped = frequencies
+    if genes:
+        scoped = scoped.loc[scoped["gene"].astype(str).isin(genes)]
+    imputed = scoped.loc[scoped["is_imputed"].fillna(False).astype(bool)]
+    if imputed.empty:
+        return ""
+    notes = sorted(
+        {
+            str(note).strip()
+            for note in imputed.get("imputation_note", pd.Series(dtype=str))
+            if str(note).strip() and str(note).strip().lower() != "nan"
+        }
+    )
+    genes_used = sorted({str(g) for g in imputed["gene"]})
+    detail = "; ".join(notes) if notes else "no per-row note recorded"
+    return (
+        f"{IMPUTED_MARKER.strip()} Marked series rest on an IMPUTED frequency: "
+        f"{detail}. Affected gene(s): {', '.join(genes_used)}. The bootstrap "
+        "interval propagates the proxy's own sampling error, not the extra "
+        "uncertainty of using a proxy at all - see docs/assumptions.md A3.5."
+    )
 
 
 def data_mode_note(cfg: Config) -> str:
@@ -191,6 +263,318 @@ def priority_bar_chart(ranked: pd.DataFrame, cfg: Config) -> Any:
         showarrow=False,
         align="left",
         font={"size": 10, "color": "dimgray"},
+    )
+    return figure
+
+
+def risk_gap_grouped_bar(
+    risk_gap: pd.DataFrame, cfg: Config, *, max_drugs: int = 12
+) -> Any:
+    """Risk probability by drug and cohort, with the European reference marked.
+
+    Parameters
+    ----------
+    risk_gap : pandas.DataFrame
+        Phase 3's ``risk_gap`` table, one row per (drug, gene, cohort).
+    cfg : Config
+        Active configuration.
+    max_drugs : int, optional
+        Keep the chart readable by showing at most this many drugs, chosen by
+        largest absolute gap. The count shown is stated in the subtitle so a
+        reader knows the chart is a selection.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+        Grouped bars per cohort with bootstrap error bars, and the European
+        reference drawn as a dashed marker on each group.
+
+    Notes
+    -----
+    The reference is a dashed line rather than a fifth bar on purpose: it is
+    the baseline the whole deliverable is measured against, not another cohort
+    competing for attention.
+    """
+    import plotly.graph_objects as go
+
+    figure = go.Figure()
+    note = data_mode_note(cfg)
+    if risk_gap.empty:
+        figure.add_annotation(text="No risk-gap rows match the filters.", showarrow=False)
+        figure.update_layout(title={"text": f"Risk gap<br><sub>{note}</sub>"})
+        return figure
+
+    frame = risk_gap.copy()
+    frame["label"] = frame["drug"].astype(str) + " — " + frame["gene"].astype(str)
+    ranking = (
+        frame.groupby("label", sort=True)["absolute_gap"]
+        .max()
+        .sort_values(ascending=False)
+        .head(max_drugs)
+    )
+    labels = list(ranking.index)
+    frame = frame.loc[frame["label"].isin(labels)]
+
+    cohorts = [str(c) for c in cfg.get("cohorts.malaysian")]
+    for cohort in cohorts:
+        subset = frame.loc[frame["cohort"].astype(str) == cohort].set_index("label")
+        subset = subset.reindex(labels)
+        imputed = subset["any_imputed_input"].fillna(False).astype(bool)
+        figure.add_trace(
+            go.Bar(
+                name=cohort.capitalize() + (IMPUTED_MARKER if imputed.any() else ""),
+                x=labels,
+                y=subset["risk_prob"],
+                marker_color=COHORT_COLOURS.get(cohort, "#34495e"),
+                error_y={
+                    "type": "data",
+                    "symmetric": False,
+                    "array": (subset["ci_high"] - subset["risk_prob"]).fillna(0.0),
+                    "arrayminus": (subset["risk_prob"] - subset["ci_low"]).fillna(0.0),
+                    "color": "rgba(0,0,0,0.45)",
+                    "thickness": 1.1,
+                },
+                hovertemplate=(
+                    f"<b>%{{x}}</b><br>{cohort}: %{{y:.4f}}<br>"
+                    "<extra></extra>"
+                ),
+            )
+        )
+
+    reference = (
+        frame.groupby("label", sort=True)["european_risk_prob"].first().reindex(labels)
+    )
+    figure.add_trace(
+        go.Scatter(
+            name="European reference",
+            x=labels,
+            y=reference,
+            mode="markers",
+            marker={"symbol": "line-ew", "size": 28, "line": {"width": 2.5, "color": "#111"}},
+            hovertemplate="<b>%{x}</b><br>European reference: %{y:.4f}<extra></extra>",
+        )
+    )
+
+    figure.update_layout(
+        barmode="group",
+        title={
+            "text": (
+                "Population risk by drug and cohort"
+                f"<br><sub>Error bars: percentile bootstrap on source allele counts · "
+                f"showing {len(labels)} of {risk_gap['drug'].nunique()} drug-gene pairs, "
+                f"largest absolute gap first<br>{note}</sub>"
+            )
+        },
+        xaxis={"title": "", "tickangle": -35},
+        yaxis={"title": "P(actionable genotype)", "rangemode": "tozero"},
+        template="plotly_white",
+        height=560,
+        margin={"l": 70, "r": 40, "t": 120, "b": 150},
+        legend={"orientation": "h", "y": -0.35},
+    )
+    return figure
+
+
+def risk_ratio_forest(risk_gap: pd.DataFrame, cfg: Config, *, max_rows: int = 25) -> Any:
+    """Forest plot of Malaysia-versus-Europe risk ratios on a log axis.
+
+    Parameters
+    ----------
+    risk_gap : pandas.DataFrame
+        Phase 3's ``risk_gap`` table.
+    cfg : Config
+        Active configuration.
+    max_rows : int, optional
+        Rows to draw, largest ratio first.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+        One row per (drug, gene, cohort) with its ratio and a conservative
+        interval, and a reference line at 1.
+
+    Notes
+    -----
+    The interval is ``(cohort_low / european_high, cohort_high / european_low)``
+    — the widest ratio consistent with both intervals. It is deliberately
+    conservative: the two bootstraps are independent, so a narrower interval
+    would be defensible, but overstating the precision of a ratio whose
+    denominator is a near-zero proxy frequency is the error worth avoiding.
+
+    Rows whose ratio is infinite (the allele is absent from the European
+    reference) or undefined (absent from both) cannot be placed on a log axis
+    and are excluded; the subtitle says how many, so they are not silently
+    dropped.
+    """
+    import numpy as np
+    import plotly.graph_objects as go
+
+    figure = go.Figure()
+    note = data_mode_note(cfg)
+    if risk_gap.empty:
+        figure.add_annotation(text="No risk-gap rows match the filters.", showarrow=False)
+        figure.update_layout(title={"text": f"Risk ratio<br><sub>{note}</sub>"})
+        return figure
+
+    frame = risk_gap.copy()
+    ratio = pd.to_numeric(frame["risk_ratio"], errors="coerce")
+    finite = np.isfinite(ratio) & (ratio > 0)
+    excluded = int((~finite).sum())
+    frame = frame.loc[finite].copy()
+    frame["ratio"] = ratio.loc[finite]
+
+    if frame.empty:
+        figure.add_annotation(
+            text=(
+                f"All {excluded} row(s) have an infinite or undefined ratio:<br>"
+                "the allele is absent from the European reference.<br>"
+                "Use the absolute gap instead."
+            ),
+            showarrow=False,
+        )
+        figure.update_layout(title={"text": f"Risk ratio<br><sub>{note}</sub>"})
+        return figure
+
+    frame = frame.sort_values("ratio", ascending=True).tail(max_rows)
+    labels = [
+        f"{row['drug']} — {row['gene']} {row['allele_class']} ({row['cohort']})"
+        for row in frame.to_dict("records")
+    ]
+    low = (
+        frame["ci_low"].astype(float)
+        / frame["eur_ci_high"].astype(float).replace(0.0, float("nan"))
+    ).clip(lower=1e-3)
+    high = (
+        frame["ci_high"].astype(float)
+        / frame["eur_ci_low"].astype(float).replace(0.0, float("nan"))
+    )
+    marked = frame["any_imputed_input"].fillna(False).astype(bool)
+
+    figure.add_trace(
+        go.Scatter(
+            x=frame["ratio"],
+            y=[
+                label + (IMPUTED_MARKER if flag else "")
+                for label, flag in zip(labels, marked, strict=True)
+            ],
+            mode="markers",
+            marker={"size": 9, "color": "#1b6ca8"},
+            error_x={
+                "type": "data",
+                "symmetric": False,
+                "array": (high - frame["ratio"]).fillna(0.0),
+                "arrayminus": (frame["ratio"] - low).fillna(0.0),
+                "color": "rgba(0,0,0,0.4)",
+                "thickness": 1.1,
+            },
+            hovertemplate="<b>%{y}</b><br>risk ratio %{x:.2f}<extra></extra>",
+            name="risk ratio",
+        )
+    )
+    figure.add_vline(x=1.0, line={"dash": "dash", "color": "#444", "width": 1})
+    figure.update_layout(
+        title={
+            "text": (
+                "Risk ratio versus the European reference"
+                "<br><sub>Log axis; interval is the widest consistent with both "
+                "bootstraps"
+                + (
+                    f" · {excluded} row(s) excluded: ratio infinite or undefined "
+                    "because the allele is absent from the European reference"
+                    if excluded
+                    else ""
+                )
+                + f"<br>{note}</sub>"
+            )
+        },
+        xaxis={"title": "P(Malaysia) / P(Europe)", "type": "log"},
+        yaxis={"title": ""},
+        template="plotly_white",
+        height=max(340, 26 * len(frame) + 170),
+        margin={"l": 300, "r": 40, "t": 120, "b": 70},
+        showlegend=False,
+    )
+    return figure
+
+
+def polypharmacy_waterfall(
+    steps: list[tuple[str, float]],
+    total: float,
+    naive: float,
+    cfg: Config,
+    *,
+    cohort: str = "",
+) -> Any:
+    """Waterfall of each drug's marginal contribution to the cumulative risk.
+
+    Parameters
+    ----------
+    steps : list of tuple
+        ``(drug, marginal_contribution)`` in the order the drugs were added.
+    total : float
+        The correlation-corrected cumulative probability.
+    naive : float
+        The naive independent product, drawn as a reference line.
+    cfg : Config
+        Active configuration.
+    cohort : str, optional
+        Cohort name, for the subtitle.
+
+    Returns
+    -------
+    plotly.graph_objects.Figure
+        An increasing waterfall ending at ``total``.
+
+    Notes
+    -----
+    **The decomposition is order-dependent, and the chart says so.** A drug's
+    marginal contribution is ``P(at least one among the first k) - P(at least
+    one among the first k-1)``, so when two drugs share a locus the first one
+    listed takes the shared risk and the second appears to add almost nothing.
+    That is a property of any additive decomposition of a union, not an
+    artefact: the alternative, a Shapley value over all orderings, would be
+    defensible but would stop matching the "add one drug at a time" mental
+    model the page is built around. The order used is the order shown.
+    """
+    import plotly.graph_objects as go
+
+    note = data_mode_note(cfg)
+    figure = go.Figure(
+        go.Waterfall(
+            orientation="v",
+            measure=["relative"] * len(steps) + ["total"],
+            x=[drug.capitalize() for drug, _ in steps] + ["Cumulative"],
+            y=[value for _, value in steps] + [total],
+            text=[f"+{value * 100:.1f}pp" for _, value in steps]
+            + [f"{total * 100:.1f}%"],
+            textposition="outside",
+            connector={"line": {"color": "rgba(0,0,0,0.3)"}},
+            increasing={"marker": {"color": "#1b6ca8"}},
+            totals={"marker": {"color": "#154360"}},
+        )
+    )
+    if naive > total:
+        figure.add_hline(
+            y=naive,
+            line={"dash": "dot", "color": "#c0392b", "width": 1.5},
+            annotation_text=f"naive independent estimate {naive * 100:.1f}%",
+            annotation_position="top left",
+        )
+    figure.update_layout(
+        title={
+            "text": (
+                "Marginal contribution of each drug"
+                f"<br><sub>{cohort or 'cohort'} · contributions are ORDER-DEPENDENT: "
+                "a drug sharing a locus with an earlier one adds little, because the "
+                f"earlier drug already counted those patients<br>{note}</sub>"
+            )
+        },
+        yaxis={"title": "P(at least one actionable interaction)", "rangemode": "tozero"},
+        xaxis={"title": ""},
+        template="plotly_white",
+        height=480,
+        margin={"l": 70, "r": 40, "t": 120, "b": 60},
+        showlegend=False,
     )
     return figure
 

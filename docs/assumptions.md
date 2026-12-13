@@ -734,4 +734,78 @@ several, which would belong to no pair at all.
 
 ---
 
-*Assumptions for Phases 8-10 are appended to this file as those phases land.*
+## Phase 8 — the Streamlit dashboard
+
+### A8.1 `render_disclaimer` is called by name on every page
+
+`page_header()` deliberately does **not** render the disclaimer. Every page
+imports `render_disclaimer` and calls it itself, because the acceptance check is
+`grep -L "render_disclaimer" app/pages/*.py`, and a page satisfying that through
+a helper three files away would pass the grep while making it meaningless.
+
+The grep is reproduced as a test, together with a stronger one: each page is run
+through Streamlit's own `AppTest` and asserted to emit both the warning banner
+*and* the disclaimer text, so "calls it" cannot drift from "renders it".
+
+### A8.2 The waterfall decomposition is order-dependent, and says so
+
+A drug's marginal contribution is `P(at least one among the first k) - P(at
+least one among the first k-1)`. When two drugs share a locus, the first one
+listed takes the shared risk and the second appears to add almost nothing.
+
+That is a property of any additive decomposition of a union, not an artefact. A
+Shapley value averaged over all orderings would remove the dependence and would
+be defensible, but it would stop matching the "add one drug at a time" mental
+model the page is built around, and would make the bars no longer sum to the
+total by construction. The order dependence is instead stated on the chart and
+in the caption, which invites the reader to reorder the multiselect and watch the
+attribution move while the total does not.
+
+### A8.3 Two signals for an imputed frequency, not one
+
+Every chart resting on an imputed frequency carries **both** a marker on the
+affected series (`\u2731` appended to its legend label) and a caption naming the
+specific proxy. The marker says *that* a proxy was used; the caption says
+*which*, which is the part a reader needs in order to judge how far to trust the
+figure. A footnote alone is easy to miss; a mark alone is uninterpretable.
+
+### A8.4 Cache scope is a correctness decision
+
+`@st.cache_data` on pure table loads, `@st.cache_resource` on the configuration,
+the simulated cohorts and the model — exactly as the build prompt specifies, and
+for a reason beyond speed. The cohorts are 400,000 synthetic patients drawn from
+the project seed; re-drawing them per rerun would let an unrelated slider change
+a probability it was not touching, which is the same reproducibility failure the
+API avoids by loading in its lifespan (A7.3).
+
+The configuration is a resource rather than data so that every page sees the same
+seed, data mode and paths within one process.
+
+### A8.5 The API toggle fails visibly rather than falling back
+
+With `app.use_api: true` the polypharmacy page calls the FastAPI service and
+renders the error if it cannot be reached. It does **not** silently fall back to
+reading Parquet: the whole point of the toggle is to exercise the API, so a
+failure that looks like success would make the second deliverable
+undemonstrable.
+
+### A8.6 Severity sliders bypass the config/seed cross-check
+
+Phase 6 raises when `config.yaml` and `data/seed/severity_weights.csv` disagree
+on a weight, because the seed table carries the published rationale for each.
+A slider move is exactly such a disagreement, so while the sliders are off their
+configured values the page passes `severity=None` and the cross-check is skipped.
+The page states in a banner that the weights are the reader's, not the
+project's, and that published figures use the configured ones.
+
+### A8.7 `docs/methodology.md` was written here, not deferred
+
+Page 5 renders it, so deferring it to Phase 10 would have shipped a page whose
+main tab reads "not present yet". It covers Phases 0-8 and Phase 10 expands it
+with the final results tables. `load_text()` still degrades gracefully for a
+genuinely absent document, naming the file and the phase that writes it, rather
+than rendering an empty tab.
+
+---
+
+*Assumptions for Phases 9-10 are appended to this file as those phases land.*

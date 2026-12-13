@@ -59,7 +59,13 @@ ignore = [
 # under test, so RUF001's "did you mean the ASCII one?" is exactly backwards.
 "src/mypgx/etl/normalize_drugs.py" = ["RUF001"]
 "tests/test_etl_normalize.py" = ["RUF001"]
-"app/*" = ["E402"]          # Streamlit pages set page config before imports
+# Streamlit pages must call st.set_page_config before anything renders and must
+# extend sys.path before importing their own components, so imports follow
+# statements. Their user-facing copy is typeset for a human reader: the en dash
+# in "1A-1B", the multiplication sign in "P_MY x W_sev" and the heavy asterisk
+# marking an imputed series are the correct characters for a screen, so RUF001's
+# "did you mean the ASCII one?" is backwards here.
+"app/*" = ["E402", "RUF001"]
 # Chart labels are typeset for a human reader, not parsed: the multiplication
 # sign in "P_MY x W_sev x Prev_MY" and the en dash in a "0-100" range are the
 # correct characters for a figure title. Replacing them with ASCII lookalikes
