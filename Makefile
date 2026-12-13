@@ -10,7 +10,7 @@ PY     := $(VENV)/bin/python
 MYPGX  := $(VENV)/bin/mypgx
 
 .DEFAULT_GOAL := help
-.PHONY: help install lint typecheck test check-data etl simulate polypharmacy \
+.PHONY: help install lint typecheck test coverage check-data etl simulate polypharmacy \
         train explain policy api app all clean freeze
 
 help:  ## Show this help
@@ -34,6 +34,13 @@ typecheck:  ## mypy
 
 test:  ## Full test suite with coverage
 	$(PY) -m pytest -q --cov=src/mypgx --cov-report=term-missing
+
+coverage:  ## Phase 9: enforce the coverage gates, overall and per package
+	$(PY) -m pytest -q --cov=src/mypgx --cov-report=term-missing
+	@echo "--- statistical core: the gate is 95%, not 85% ---"
+	$(PY) -m coverage report --include="*/simulation/*"   --fail-under=95
+	$(PY) -m coverage report --include="*/polypharmacy/*" --fail-under=95
+	$(PY) -m coverage report --include="*/policy/*"       --fail-under=95
 
 check-data:  ## Phase 1: verify input files are present and valid
 	$(MYPGX) check-data

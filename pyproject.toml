@@ -132,6 +132,10 @@ branch = true
 
 [tool.coverage.report]
 show_missing = true
+# The Phase 9 gate: any run of `pytest --cov` that drops below this fails.
+# The statistical core is held to 95% instead, enforced per package by the
+# `coverage` make target, because coverage.py applies fail_under globally.
+fail_under = 85
 exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",

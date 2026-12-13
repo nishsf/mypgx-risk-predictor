@@ -461,13 +461,12 @@ def national_prevalence(
     while a weighted mean of ethnic rows is not. ``prevalence_basis`` records
     which was used, so a reader is never left guessing.
     """
+    columns = [
+        "indication", "prevalence", "prevalence_source",
+        "prevalence_is_imputed", "prevalence_basis",
+    ]
     if prevalence.empty:
-        blank: pd.DataFrame = pd.DataFrame(
-            columns=[
-                "indication", "prevalence", "prevalence_source",
-                "prevalence_is_imputed", "prevalence_basis",
-            ]
-        )
+        blank: pd.DataFrame = pd.DataFrame(columns=columns)
         return blank
 
     cohorts = [str(c) for c in cfg.get("cohorts.malaysian")]
@@ -506,7 +505,12 @@ def national_prevalence(
             }
         )
 
-    frame = pd.DataFrame.from_records(records)
+    # Built with the declared columns even when `records` is empty: a frame with
+    # no columns would make the sort below raise KeyError, turning "no
+    # indication could be resolved" into a crash rather than an empty result.
+    frame: pd.DataFrame = pd.DataFrame.from_records(records, columns=columns)
+    if frame.empty:
+        return frame
     ordered: pd.DataFrame = frame.sort_values("indication", kind="stable").reset_index(
         drop=True
     )

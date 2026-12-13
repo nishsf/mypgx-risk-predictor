@@ -301,3 +301,22 @@ def test_in_equilibrium_respects_alpha() -> None:
     result = hwe_chisq_test((530, 340, 130))
     assert result.in_equilibrium(alpha=1e-9)
     assert not result.in_equilibrium(alpha=0.5)
+
+
+# ---------------------------------------------------------------------------
+# Phase 9: the degenerate branch of the equilibrium verdict
+# ---------------------------------------------------------------------------
+
+
+def test_a_degenerate_sample_is_never_declared_out_of_equilibrium() -> None:
+    """A monomorphic sample carries no information either way.
+
+    With every individual the same genotype the chi-square statistic is
+    undefined, so `in_equilibrium` returns True at any alpha. That is the
+    conservative answer - failing to reject is not evidence of equilibrium - and
+    `is_degenerate` is how a caller is told not to read anything into it.
+    """
+    result = hwe_chisq_test((100, 0, 0))
+    assert result.is_degenerate
+    assert result.in_equilibrium(alpha=0.05)
+    assert result.in_equilibrium(alpha=0.5)

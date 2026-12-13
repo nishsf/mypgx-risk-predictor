@@ -808,4 +808,101 @@ than rendering an empty tab.
 
 ---
 
-*Assumptions for Phases 9-10 are appended to this file as those phases land.*
+## Phase 9 — the test suite and the reproducibility proof
+
+### A9.1 What the reproducibility proof excludes, and why
+
+The proof runs all six stages **twice**, into two separate temporary
+directories, and compares the SHA-256 of every Parquet and CSV artifact. Three
+categories are excluded, each for a stated reason rather than because it failed:
+
+`*.joblib`
+    A pickle embeds library versions, memory layout and object identity. Two
+    pickles of an identically-fitted model are not byte-equal, and making them so
+    would mean reimplementing serialisation. The *model card* is compared
+    instead, so the out-of-fold Brier scores, the chosen calibrator, the class
+    balance and the leakage-audit deltas are all proved reproducible.
+
+`mypgx.duckdb`
+    DuckDB's file format carries internal allocation state. The Parquet tables
+    the database is built from are compared instead, and they are the files a
+    reviewer can actually inspect.
+
+`*.png`
+    Matplotlib writes a creation date into PNG metadata. `shap_values.parquet`
+    is compared instead, so the **content** of every SHAP figure is proved
+    reproducible even though its bytes are not.
+
+A test asserts the exclusion list cannot quietly grow: any new artifact suffix
+must be either compared or added here *and* to the test module's explanation.
+
+### A9.2 The two runs have different config hashes, and that is a stronger result
+
+The harness gives each run its own output directory, and `config_hash` covers
+the whole configuration including `paths`. So the two runs' hashes differ.
+
+Rather than hide that, the proof asserts the difference is confined to exactly
+that: a separate test checks the seed, cohorts, data mode, library versions and
+every input digest were identical. Artifacts that are byte-identical **despite**
+two different config hashes prove something the equal-hash case would not —
+that the output location does not leak into the output content.
+
+### A9.3 The proof must be able to fail
+
+A pipeline that wrote constants would pass every digest comparison. So one test
+reruns the simulation under seed 1234 and asserts the Monte Carlo column
+**changes** while the analytic Hardy-Weinberg column does not. A second greps the
+source for `np.random.rand` and friends, which draw from a process-global
+generator no seed in this project controls.
+
+### A9.4 Coverage gates are enforced by a command, not by assertion
+
+`fail_under = 85` in `pyproject.toml` makes any `pytest --cov` run below the
+overall gate fail. coverage.py applies `fail_under` globally, so the statistical
+core's stricter 95% threshold is enforced per package by the `coverage` target in
+the Makefile and `make.ps1`, which runs three filtered reports. Writing the
+thresholds into a test that parses a coverage report would have been more
+fragile and no more honest.
+
+### A9.5 What the coverage gate found
+
+Two real gaps, not cosmetic ones:
+
+- **`simulation/risk_gap.py` had 0% coverage.** Phase 3's tests covered the
+  statistics underneath it — Hardy-Weinberg, the cohorts, the bootstrap — but
+  nothing exercised the table that assembles them, which is the artifact every
+  downstream surface reads. `tests/test_risk_gap.py` closes it.
+- **`cli.py` had 0% coverage**, 188 statements with nothing touching them.
+  `tests/test_cli.py` runs every command through Typer's `CliRunner`.
+
+Chasing the last few lines of `policy/priority_index.py` also surfaced a genuine
+defect: `national_prevalence` built its result frame with
+`DataFrame.from_records(records)` and then sorted on `indication`, so an input
+where *no* indication could be resolved raised `KeyError` instead of returning an
+empty frame. Fixed, with the records now carrying the declared columns.
+
+### A9.6 Zero skips, including the conditional one
+
+The build prompt requires zero skips. The one remaining
+`pytest.skip` — in the API test for the ML fields, skipped when no model had been
+trained — became a branch instead: with no model the three ML fields must be null
+**together**, and with one loaded they must all be populated. A half-populated
+response is the real defect, and asserting both states catches it where a skip
+caught neither.
+
+No test is marked `real_data`, because every test runs against the committed
+synthetic sample set.
+
+### A9.7 Uncovered lines that remain, and why
+
+The ~5% not covered is almost entirely defensive: `# pragma: no cover` guards for
+states that cannot be reached without corrupting the warehouse, the sampled
+fallback in the sensitivity scan (unreachable while six severity categories give
+64 corners, far below `max_sensitivity_scenarios`), and the model-agnostic SHAP
+explainer branch, which only fires for an estimator class the configuration
+cannot produce. Forcing those to execute would mean testing the mocks rather than
+the code.
+
+---
+
+*Assumptions for Phase 10 are appended to this file as that phase lands.*

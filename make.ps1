@@ -16,8 +16,8 @@
 param(
     [Parameter(Position = 0)]
     [ValidateSet('help', 'install', 'freeze', 'lint', 'typecheck', 'test',
-        'check-data', 'etl', 'simulate', 'polypharmacy', 'train', 'explain',
-        'policy', 'api', 'app', 'all', 'clean')]
+        'coverage', 'check-data', 'etl', 'simulate', 'polypharmacy', 'train',
+        'explain', 'policy', 'api', 'app', 'all', 'clean')]
     [string]$Target = 'help',
 
     # Base interpreter used to create the virtualenv. Python 3.13 is the default
@@ -55,6 +55,7 @@ MyPGx Risk Predictor — available targets
   lint          ruff check .
   typecheck     mypy src/mypgx
   test          pytest with coverage
+  coverage      pytest with coverage, and enforce the Phase 9 gates
   check-data    Phase 1: verify input files are present and valid
   etl           Phase 2: build the Parquet + DuckDB warehouse
   simulate      Phase 3: Hardy-Weinberg Monte Carlo cohorts and risk-gap tables
@@ -84,6 +85,16 @@ MyPGx Risk Predictor — available targets
     'test' {
         Assert-Venv
         Invoke-Step $py @('-m', 'pytest', '-q', '--cov=src/mypgx', '--cov-report=term-missing')
+    }
+    'coverage' {
+        # The Phase 9 gates. coverage.py applies fail_under globally, so the
+        # statistical core's 95% threshold is enforced per package here.
+        Assert-Venv
+        Invoke-Step $py @('-m', 'pytest', '-q', '--cov=src/mypgx', '--cov-report=term-missing')
+        Write-Host '--- statistical core: the gate is 95%, not 85% ---'
+        foreach ($package in @('simulation', 'polypharmacy', 'policy')) {
+            Invoke-Step $py @('-m', 'coverage', 'report', "--include=*/$package/*", '--fail-under=95')
+        }
     }
     'api' {
         Assert-Venv

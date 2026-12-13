@@ -363,14 +363,23 @@ def test_predict_drug_flags_synthetic_provenance_in_sample_mode(
 
 
 def test_predict_drug_includes_the_ml_score_and_shap(client: TestClient) -> None:
-    """The ML layer's probability comes with the contributions behind it."""
+    """The ML layer's probability comes with the contributions behind it.
+
+    Both states are valid and both are asserted rather than skipped past: with no
+    model trained the three ML fields must be null *together*, and with one
+    loaded they must all be populated. A half-populated response — a probability
+    with no model id, say — would be the real defect.
+    """
     body = client.post(
         "/predict-drug",
         json={"drug": "clopidogrel", "cohort": "malay", "include_explanation": True},
     ).json()
-    if body["ml_actionability_probability"] is None:
-        pytest.skip("No model trained; /predict-drug correctly returns null ML fields")
-    assert 0.0 <= body["ml_actionability_probability"] <= 1.0
+    probability = body["ml_actionability_probability"]
+    if probability is None:
+        assert body["ml_model_id"] is None
+        assert body["shap_contributions"] is None
+        return
+    assert 0.0 <= probability <= 1.0
     assert body["ml_model_id"]
     assert body["shap_contributions"]
     assert all(

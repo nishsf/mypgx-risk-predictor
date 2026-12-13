@@ -347,3 +347,28 @@ def test_configured_replicate_count_and_level_are_used(cfg: Config) -> None:
     assert float(cfg.get("simulation.ci_level")) == 0.95
     frame = bootstrap_all_loci(_loci_frame(), cfg, rng(42))
     assert (frame["ci_level"] == 0.95).all()
+
+
+# ---------------------------------------------------------------------------
+# Phase 9: the remaining validation branches
+# ---------------------------------------------------------------------------
+
+
+def test_generic_bootstrap_rejects_a_non_positive_replicate_count(
+    seeded_rng: np.random.Generator,
+) -> None:
+    """Zero replicates is not a bootstrap, and the error says so."""
+    with pytest.raises(ValueError, match=r"n_boot must be positive"):
+        bootstrap_ci(
+            np.mean, np.array([1.0, 2.0, 3.0]), n_boot=0, ci_level=0.95, rng=seeded_rng
+        )
+
+
+def test_frequency_bootstrap_rejects_a_non_positive_replicate_count(
+    seeded_rng: np.random.Generator,
+) -> None:
+    """Same guard on the frequency path, which has its own argument checks."""
+    with pytest.raises(ValueError, match=r"n_boot must be positive"):
+        bootstrap_allele_frequency(
+            0.2, sample_size_2n=1000, n_boot=0, ci_level=0.95, rng=seeded_rng
+        )

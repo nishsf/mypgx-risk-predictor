@@ -481,3 +481,116 @@ def test_locus_risk_rates_report_both_estimates(
         assert {"analytic_risk_prob", "simulated_risk_prob"} <= set(rates.columns)
         difference = (rates["analytic_risk_prob"] - rates["simulated_risk_prob"]).abs()
         assert difference.max() < MC_TOLERANCE
+
+
+# ---------------------------------------------------------------------------
+# Phase 9: the defensive branches that skip a locus rather than guess at one
+# ---------------------------------------------------------------------------
+
+
+def test_a_gene_with_no_frequencies_is_skipped_not_guessed(cfg: Config) -> None:
+    """A configured gene absent from the frequency table yields no locus.
+
+    Inventing a frequency for it would be worse than having no row: the
+    downstream table would carry a fabricated probability indistinguishable
+    from a measured one.
+    """
+    definitions = pd.DataFrame(
+        {
+            "gene": ["CYP2C19"],
+            "allele": ["*2"],
+            "rsid": ["rs4244285"],
+            "allele_function": ["no_function"],
+            "activity_value": [0.0],
+        }
+    )
+    annotations = pd.DataFrame(
+        {
+            "gene": ["CYP2C19"],
+            "drug": ["clopidogrel"],
+            "variant": ["CYP2C19*2"],
+            "rsid": ["rs4244285"],
+            "is_primary_evidence": [True],
+        }
+    )
+    empty_frequencies = pd.DataFrame(
+        columns=[
+            "gene", "allele", "rsid", "population", "frequency",
+            "sample_size_2n", "is_imputed",
+        ]
+    )
+    loci = build_risk_loci(empty_frequencies, definitions, annotations, cfg)
+    assert loci.empty
+
+
+def test_a_gene_with_no_risk_alleles_is_skipped(cfg: Config) -> None:
+    """Normal-function alleles alone define no risk locus.
+
+    CYP2C19*1 is the wild type; a locus built from it would report every
+    patient as carrying risk.
+    """
+    frequencies = pd.DataFrame(
+        {
+            "gene": ["CYP2C19"],
+            "allele": ["*1"],
+            "rsid": [None],
+            "population": ["malay"],
+            "frequency": [0.7],
+            "sample_size_2n": [1000],
+            "is_imputed": [False],
+        }
+    )
+    definitions = pd.DataFrame(
+        {
+            "gene": ["CYP2C19"],
+            "allele": ["*1"],
+            "rsid": [None],
+            "allele_function": ["normal"],
+            "activity_value": [1.0],
+        }
+    )
+    annotations = pd.DataFrame(
+        {
+            "gene": ["CYP2C19"],
+            "drug": ["clopidogrel"],
+            "variant": ["CYP2C19*1"],
+            "rsid": [None],
+            "is_primary_evidence": [True],
+        }
+    )
+    assert build_risk_loci(frequencies, definitions, annotations, cfg).empty
+
+
+def test_an_hla_gene_with_no_primary_evidence_allele_is_skipped(cfg: Config) -> None:
+    """HLA loci are allele-specific, so an HLA gene with no annotated risk
+    allele contributes nothing rather than a gene-wide locus."""
+    frequencies = pd.DataFrame(
+        {
+            "gene": ["HLA-B"],
+            "allele": ["HLA-B*15:02"],
+            "rsid": [None],
+            "population": ["malay"],
+            "frequency": [0.08],
+            "sample_size_2n": [620],
+            "is_imputed": [False],
+        }
+    )
+    definitions = pd.DataFrame(
+        {
+            "gene": ["HLA-B"],
+            "allele": ["HLA-B*15:02"],
+            "rsid": [None],
+            "allele_function": ["unknown"],
+            "activity_value": [None],
+        }
+    )
+    annotations = pd.DataFrame(
+        {
+            "gene": ["HLA-B"],
+            "drug": ["carbamazepine"],
+            "variant": ["HLA-B*15:02"],
+            "rsid": [None],
+            "is_primary_evidence": [False],  # low evidence only
+        }
+    )
+    assert build_risk_loci(frequencies, definitions, annotations, cfg).empty

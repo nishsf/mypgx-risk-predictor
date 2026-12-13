@@ -6,12 +6,13 @@ Population-level pharmacogenomic drug-incompatibility risk analytics for
 Malaysia's multi-ethnic population (Malay, Chinese, Indian), benchmarked against
 European reference cohorts.
 
-> **Build status: Phase 8 of 10 complete** (scaffold and configuration; manual
+> **Build status: Phase 9 of 10 complete** (scaffold and configuration; manual
 > download instructions, schemas and the synthetic sample dataset; ETL and the
 > DuckDB warehouse; Hardy-Weinberg, Monte Carlo cohorts and the risk gap; the
 > polypharmacy engine; the actionability classifier with SHAP; the National
 > Screening Priority Index; the FastAPI service; the
-> Streamlit dashboard). The full README — problem statement, the four
+> Streamlit dashboard; the test suite and the reproducibility proof). The
+> full README — problem statement, the four
 > deliverables with figures, every formula, results, limitations and licence
 > citations — is written in Phase 10. See `docs/` for the documentation that
 > exists so far.
@@ -96,6 +97,28 @@ explicitly through every `numpy.random.Generator` and every estimator. No module
 calls `numpy.random` module-level functions. Every stage that writes artifacts
 records a run manifest (git commit, config hash, seed, input SHA-256 digests,
 library versions) via `mypgx.logging_utils.write_run_manifest`.
+
+**This is proved, not asserted.** `tests/test_reproducibility.py` runs all six
+pipeline stages **twice**, into two separate temporary directories, and compares
+the SHA-256 of every Parquet and CSV artifact. Byte equality is a much stronger
+claim than "the numbers agree to six decimal places": it rules out unsorted
+`groupby` output, dict-ordering dependence, an unseeded generator and a stray
+timestamp, each of which would leave the numbers the same while making the
+artifacts unreproducible. Model pickles, the DuckDB file and PNG figures are
+excluded for reasons stated in `docs/assumptions.md` A9.1 — their *content* is
+compared instead. One test reruns under a different seed and requires the output
+to change, so the proof can fail.
+
+## Test suite
+
+```bash
+ruff check . && mypy src/mypgx && pytest -q --cov=src/mypgx --cov-report=term-missing
+make coverage          # or .\make.ps1 coverage — enforces the per-package gates
+```
+
+**769 tests, zero failures, zero skips.** Coverage is **95% overall** against an
+85% gate, and the statistical core is held to a stricter 95%: `simulation/` 98%,
+`polypharmacy/` 99%, `policy/` 99%.
 
 ## Data
 

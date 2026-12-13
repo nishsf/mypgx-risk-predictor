@@ -862,3 +862,189 @@ def test_build_records_a_run_manifest(base_config: Config, tmp_path: Path) -> No
     assert manifest["extra"]["shares_source"].startswith("warehouse:")
     assert manifest["extra"]["adult_population"] is None
     assert manifest["extra"]["sensitivity_method"] == "exhaustive_corners"
+
+
+# ---------------------------------------------------------------------------
+# Phase 9: the remaining refusals and degenerate cases
+# ---------------------------------------------------------------------------
+
+
+def test_shares_that_sum_to_zero_are_refused(cfg: Config) -> None:
+    """Zero shares are not a distribution, and dividing by their sum is not a fix."""
+    raw = copy.deepcopy(cfg.raw)
+    raw["cohorts"]["population_shares"] = {"malay": 0.0, "chinese": 0.0, "indian": 0.0}
+    with pytest.raises(ConfigError, match=r"must be positive"):
+        resolve_population_shares(dataclasses.replace(cfg, raw=raw), None)
+
+
+def test_an_indication_with_no_usable_population_row_is_dropped(cfg: Config) -> None:
+    """A prevalence row for a population outside the cohort set cannot be weighted."""
+    prevalence = pd.DataFrame(
+        {
+            "indication": ["gout"],
+            "population": ["martian"],
+            "prevalence": [0.03],
+            "source": ["NHMS"],
+            "is_imputed": [False],
+        }
+    )
+    result = national_prevalence(prevalence, {"malay": 1.0}, cfg)
+    assert result.empty
+
+
+def test_a_pair_with_no_severity_weight_is_reported_not_scored(
+    base_config: Config, policy_inputs: dict[str, pd.DataFrame]
+) -> None:
+    """Removing a configured weight must move its pairs to the unscored table.
+
+    Not fall back to a default: "assume moderate" would put a fabricated number
+    into a funding recommendation.
+    """
+    raw = copy.deepcopy(base_config.raw)
+    del raw["policy"]["severity_weights"]["sjs_ten"]
+    shares, _ = resolve_population_shares(base_config, policy_inputs["population_shares"])
+    scored = compute_priority_index(
+        policy_inputs["risk_gap"],
+        policy_inputs["ncd_prevalence"],
+        dataclasses.replace(base_config, raw=raw),
+        shares=shares,
+        seed_pairs=policy_inputs["seed_gene_drug_pairs"],
+        severity=None,
+    )
+    assert "sjs_ten" not in set(scored["severity_category"])
+    reasons = " ".join(missing_prevalence_frame(scored)["reason"].astype(str))
+    assert "no severity weight configured" in reasons
+
+
+def test_an_unmapped_indication_is_reported_not_scored(
+    base_config: Config, policy_inputs: dict[str, pd.DataFrame]
+) -> None:
+    """Without a disease to look a prevalence up against, the pair is unscored."""
+    raw = copy.deepcopy(base_config.raw)
+    raw["policy"]["indication_prevalence"] = {}
+    shares, _ = resolve_population_shares(base_config, policy_inputs["population_shares"])
+    scored = compute_priority_index(
+        policy_inputs["risk_gap"],
+        policy_inputs["ncd_prevalence"],
+        dataclasses.replace(base_config, raw=raw),
+        shares=shares,
+        seed_pairs=policy_inputs["seed_gene_drug_pairs"],
+        severity=policy_inputs["severity_weights"],
+    )
+    assert scored.empty
+    reasons = " ".join(missing_prevalence_frame(scored)["reason"].astype(str))
+    assert "indication_prevalence" in reasons
+
+
+def test_a_pair_with_no_sourced_prevalence_is_reported_not_scored(
+    base_config: Config, policy_inputs: dict[str, pd.DataFrame]
+) -> None:
+    """ACCEPTANCE, the other half: a mapped disease with no prevalence row."""
+    shares, _ = resolve_population_shares(base_config, policy_inputs["population_shares"])
+    without_gout = policy_inputs["ncd_prevalence"]
+    without_gout = without_gout.loc[without_gout["indication"].astype(str) != "gout"]
+    scored = compute_priority_index(
+        policy_inputs["risk_gap"],
+        without_gout,
+        base_config,
+        shares=shares,
+        seed_pairs=policy_inputs["seed_gene_drug_pairs"],
+        severity=policy_inputs["severity_weights"],
+    )
+    assert "allopurinol" not in set(scored["drug"])
+    reasons = " ".join(missing_prevalence_frame(scored)["reason"].astype(str))
+    assert "no sourced prevalence for 'gout'" in reasons
+
+
+def test_a_pair_absent_from_the_seed_table_has_no_severity_category(
+    base_config: Config, policy_inputs: dict[str, pd.DataFrame]
+) -> None:
+    """With no curated pairs at all, nothing can be scored, and each row says why."""
+    shares, _ = resolve_population_shares(base_config, policy_inputs["population_shares"])
+    scored = compute_priority_index(
+        policy_inputs["risk_gap"],
+        policy_inputs["ncd_prevalence"],
+        base_config,
+        shares=shares,
+        seed_pairs=None,
+        severity=policy_inputs["severity_weights"],
+    )
+    assert scored.empty
+    missing = missing_prevalence_frame(scored)
+    assert not missing.empty
+    assert missing["reason"].astype(str).str.contains("no severity category").all()
+
+
+def test_shares_are_resolved_internally_when_not_supplied(
+    base_config: Config, policy_inputs: dict[str, pd.DataFrame]
+) -> None:
+    """The caller may omit the shares and let the function resolve them."""
+    scored = compute_priority_index(
+        policy_inputs["risk_gap"],
+        policy_inputs["ncd_prevalence"],
+        base_config,
+        shares_table=policy_inputs["population_shares"],
+        seed_pairs=policy_inputs["seed_gene_drug_pairs"],
+        severity=policy_inputs["severity_weights"],
+    )
+    assert not scored.empty
+    assert set(scored["shares_source"]) == {"warehouse:SYNTHETIC_SAMPLE"}
+
+
+def test_an_all_equal_index_scores_every_pair_at_one_hundred(
+    base_config: Config, policy_inputs: dict[str, pd.DataFrame]
+) -> None:
+    """Min-max is undefined on a zero range; tied pairs are jointly top-ranked.
+
+    Scoring them 0 would read as "no priority" for pairs that tie for first.
+    """
+    shares, _ = resolve_population_shares(base_config, policy_inputs["population_shares"])
+    flat = policy_inputs["risk_gap"].copy()
+    flat["risk_prob"] = 0.2
+    flat["ci_low"] = 0.2
+    flat["ci_high"] = 0.2
+    one_disease = policy_inputs["ncd_prevalence"].copy()
+    one_disease["prevalence"] = 0.1
+    one_weight = copy.deepcopy(base_config.raw)
+    one_weight["policy"]["severity_weights"] = dict.fromkeys(
+        one_weight["policy"]["severity_weights"], 3.0
+    )
+    scored = compute_priority_index(
+        flat,
+        one_disease,
+        dataclasses.replace(base_config, raw=one_weight),
+        shares=shares,
+        seed_pairs=policy_inputs["seed_gene_drug_pairs"],
+        severity=None,
+    )
+    assert not scored.empty
+    assert scored["priority_index"].nunique() == 1
+    assert (scored["priority_score_0_100"] == 100.0).all()
+
+
+def test_normalisation_can_be_switched_off(
+    base_config: Config, policy_inputs: dict[str, pd.DataFrame]
+) -> None:
+    """With `normalize_index: false` the raw index is published unscaled."""
+    raw = copy.deepcopy(base_config.raw)
+    raw["policy"]["normalize_index"] = False
+    shares, _ = resolve_population_shares(base_config, policy_inputs["population_shares"])
+    scored = compute_priority_index(
+        policy_inputs["risk_gap"],
+        policy_inputs["ncd_prevalence"],
+        dataclasses.replace(base_config, raw=raw),
+        shares=shares,
+        seed_pairs=policy_inputs["seed_gene_drug_pairs"],
+        severity=policy_inputs["severity_weights"],
+    )
+    assert np.allclose(scored["priority_score_0_100"], scored["priority_index"])
+
+
+def test_the_missing_table_is_empty_when_everything_scores() -> None:
+    """The companion table degrades to an empty frame with its columns intact."""
+    from mypgx.policy.priority_index import missing_prevalence_frame_from
+
+    assert missing_prevalence_frame_from([]).empty
+    assert list(missing_prevalence_frame_from([]).columns) == list(
+        MISSING_PREVALENCE_COLUMNS
+    )

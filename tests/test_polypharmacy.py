@@ -7,6 +7,8 @@ naive product formula double-counts the patients at risk for both and
 
 from __future__ import annotations
 
+import copy
+import dataclasses
 import math
 from pathlib import Path
 
@@ -625,3 +627,122 @@ def test_filler_drugs_appear_in_the_evidence_gap_list(
     without = set(str(row["drugs_without_pgx_evidence"]).split("|"))
     assert {"aspirin", "metoprolol"} <= without
     assert int(row["n_drugs_with_evidence"]) == 3
+
+
+# ---------------------------------------------------------------------------
+# Phase 9: the stage, and the refusals around a malformed regimen file
+# ---------------------------------------------------------------------------
+
+
+def test_a_locus_with_no_source_sample_size_gives_an_uninformative_interval(
+    annotations: pd.DataFrame, cohort_malay: object, cfg: Config
+) -> None:
+    """A regimen's precision is bounded by its least-documented locus.
+
+    Narrowing the interval when one contributing frequency has no recorded
+    sample size would overstate what is actually known.
+    """
+    from mypgx.polypharmacy.engine import CI_METHOD_UNINFORMATIVE, assess_regimen
+
+    stripped = dataclasses.replace(
+        cohort_malay,  # type: ignore[arg-type]
+        locus_risk_rates=cohort_malay.locus_risk_rates.assign(  # type: ignore[attr-defined]
+            n_source_2n=pd.NA
+        ),
+    )
+    result = assess_regimen(
+        ["clopidogrel", "simvastatin"], stripped, annotations, cfg, rng(cfg.seed)
+    )
+    assert result.ci_method == CI_METHOD_UNINFORMATIVE
+    assert (result.ci_low, result.ci_high) == (0.0, 1.0)
+
+
+def test_a_regimen_of_only_evidence_free_drugs_is_zero_risk(
+    annotations: pd.DataFrame, cohort_malay: object, cfg: Config
+) -> None:
+    """Every drug contributing 0.0 gives a cumulative 0.0, and all are listed."""
+    result = assess_regimen(
+        ["codeine", "azathioprine"],
+        cohort_malay,  # type: ignore[arg-type]
+        annotations,
+        cfg,
+        rng(cfg.seed),
+    )
+    assert result.p_at_least_one == 0.0
+    assert result.p_naive_independent == 0.0
+    assert sorted(result.drugs_without_pgx_evidence) == ["azathioprine", "codeine"]
+    assert result.explain_sharing() == ""
+    assert result.correction_pct_of_naive == 0.0
+
+
+def test_the_stage_writes_its_table_and_manifest(
+    project_root: Path, tmp_path: Path
+) -> None:
+    """``mypgx polypharmacy`` writes one row per (regimen, cohort) plus a manifest."""
+    import json
+    import shutil
+
+    from mypgx.config import load_config
+    from mypgx.polypharmacy.engine import build
+
+    base = load_config(project_root / "config.yaml")
+    processed = tmp_path / "processed"
+    processed.mkdir(parents=True)
+    for name in (
+        "gene_drug_annotations",
+        "allele_frequencies",
+        "cpic_allele_definitions",
+        "risk_loci",
+    ):
+        shutil.copy2(
+            base.path("data_processed") / f"{name}.parquet", processed / f"{name}.parquet"
+        )
+    raw = copy.deepcopy(base.raw)
+    raw["paths"] = {
+        **raw["paths"],
+        "data_processed": str(processed),
+        "duckdb": str(processed / "mypgx.duckdb"),
+        "tables": str(tmp_path / "tables"),
+    }
+    summary = build(dataclasses.replace(base, raw=raw))
+
+    assert (tmp_path / "tables" / "polypharmacy_regimens.csv").is_file()
+    assert (processed / "polypharmacy_regimens.parquet").is_file()
+    assert int(str(summary["regimens"])) == 9
+    assert int(str(summary["rows"])) == 36
+    manifest = json.loads(
+        (processed / "polypharmacy_manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["stage"] == "polypharmacy"
+    assert manifest["extra"]["rows_with_shared_locus"] > 0
+
+
+def test_a_regimen_file_entry_that_is_not_a_mapping_is_refused(
+    tmp_path: Path,
+) -> None:
+    """A YAML list of strings is a plausible mistake, and a loud one."""
+    path = tmp_path / "regimens.yaml"
+    path.write_text("regimens:\n  - just_a_string\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"must be a mapping"):
+        load_regimens(path)
+
+
+def test_a_regimen_missing_a_required_key_is_refused(tmp_path: Path) -> None:
+    """Name, drugs and indication are all required, and the error says which."""
+    path = tmp_path / "regimens.yaml"
+    path.write_text(
+        "regimens:\n  - name: incomplete\n    drugs: [clopidogrel]\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match=r"missing required key"):
+        load_regimens(path)
+
+
+def test_a_regimen_with_an_empty_drug_list_is_refused(tmp_path: Path) -> None:
+    """A regimen of nothing has no cumulative risk to report."""
+    path = tmp_path / "regimens.yaml"
+    path.write_text(
+        "regimens:\n  - name: hollow\n    drugs: []\n    indication: none\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match=r"no drug list"):
+        load_regimens(path)
