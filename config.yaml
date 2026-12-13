@@ -215,6 +215,46 @@ policy:
   # Malaysian adult population used for estimated affected patient counts.
   # SOURCE REQUIRED: DOSM. Null until sourced — no guessed denominator.
   adult_population: null
+  # Rows shown in the ranked table and the chart.
+  top_n: 20
+  # Rank stability is measured as "how often does this pair stay in the top k".
+  sensitivity_top_k: 5
+  # The perturbation scan enumerates every corner of the weight space (each
+  # weight at either -25% or +25%), which is exhaustive and needs no sampling.
+  # Above this many scenarios it falls back to seeded random draws instead.
+  max_sensitivity_scenarios: 4096
+  n_sensitivity_draws: 1000
+
+  # Maps a gene-drug pair's THERAPEUTIC indication (as written in
+  # data/seed/seed_gene_drug_pairs.csv) to the DISEASE whose prevalence sets the
+  # exposed population (as written in the NCD prevalence table). The two are not
+  # the same vocabulary: "antiplatelet therapy after acute coronary syndrome or
+  # PCI" is a treatment, "ischaemic heart disease" is the condition whose
+  # prevalence determines how many people receive it.
+  #
+  # Where the treated population is really a UNION of conditions, only the
+  # primary one is used and the others are recorded in prevalence_note, so the
+  # index is a documented LOWER BOUND rather than an inflated guess. See
+  # docs/assumptions.md A6.2.
+  indication_prevalence:
+    "antiplatelet therapy after acute coronary syndrome or PCI":
+      primary: ischaemic heart disease
+      also: []
+    "anticoagulation for atrial fibrillation or venous thromboembolism":
+      primary: atrial fibrillation
+      also: [venous thromboembolism]
+    "epilepsy and neuropathic pain":
+      primary: epilepsy
+      also: [neuropathic pain]
+    "gastro-oesophageal reflux disease and peptic ulcer":
+      primary: gastro-oesophageal reflux disease
+      also: [peptic ulcer]
+    "gout and chronic hyperuricaemia":
+      primary: gout
+      also: []
+    "hypercholesterolaemia and cardiovascular risk reduction":
+      primary: hypercholesterolaemia
+      also: [ischaemic heart disease]
 
 api:
   host: 127.0.0.1

@@ -16,8 +16,9 @@ Examples
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, cast
+from typing import Annotated, cast
 
+import pandas as pd
 import typer
 
 from mypgx.config import Config, load_config, set_global_seed
@@ -26,11 +27,9 @@ from mypgx.etl.download_check import check_inputs
 from mypgx.logging_utils import get_logger
 from mypgx.modeling.explain import build as build_explanations
 from mypgx.modeling.train import build as build_training
+from mypgx.policy.priority_index import build as build_policy
 from mypgx.polypharmacy.engine import build as build_polypharmacy
 from mypgx.simulation.risk_gap import build as build_simulation
-
-if TYPE_CHECKING:  # pragma: no cover - typing only
-    import pandas as pd
 
 __all__ = ["app", "main"]
 
@@ -323,9 +322,83 @@ def explain(config: ConfigOption = "config.yaml") -> None:
 
 @app.command()
 def policy(config: ConfigOption = "config.yaml") -> None:
-    """Compute the National Screening Priority Index (Phase 6)."""
-    _bootstrap(config)
-    _not_yet("policy", 6)
+    """Compute the National Screening Priority Index and its rank stability.
+
+    Refuses to run without census population shares: equal ethnic shares are a
+    fabricated demography, not a conservative default.
+    """
+    cfg = _bootstrap(config)
+    summary = build_policy(cfg)
+    elapsed = float(str(summary.pop("_elapsed_ms", 0)))
+    index = cast("pd.DataFrame", summary.pop("_index"))
+    stability = cast("pd.DataFrame", summary.pop("_stability"))
+    shares_source = str(summary.pop("_shares_source", ""))
+    chart = str(summary.pop("_chart", ""))
+
+    width = max(len(name) for name in summary) + 2
+    for name, value in summary.items():
+        typer.echo(f"{name:<{width}}{value:>12,}")
+    typer.echo(f"\npopulation shares: {shares_source}")
+
+    if index.empty:
+        typer.secho(
+            "No pair could be scored; see priority_index_missing_prevalence.csv.",
+            fg=typer.colors.YELLOW,
+            bold=True,
+        )
+    else:
+        typer.echo("\nNATIONAL SCREENING PRIORITY INDEX")
+        header = (
+            f"{'RANK':<6}{'DRUG':<16}{'GENE':<10}{'P_MY':>9}{'W_SEV':>7}"
+            f"{'PREV':>9}{'INDEX':>11}{'SCORE':>8}{'PATIENTS':>12}"
+        )
+        typer.echo(header)
+        typer.echo("-" * len(header))
+        for row in index.to_dict("records"):
+            patients = row["estimated_affected_patients"]
+            shown = "n/a" if pd.isna(patients) else f"{patients:,.0f}"
+            typer.echo(
+                f"{int(row['rank']):<6}{row['drug']:<16}{row['gene']:<10}"
+                f"{row['p_my']:>9.4f}{row['severity_weight']:>7.1f}"
+                f"{row['prevalence']:>9.4f}{row['priority_index']:>11.5f}"
+                f"{row['priority_score_0_100']:>8.1f}{shown:>12}"
+            )
+
+    no_denominator = (
+        not index.empty and bool(index["estimated_affected_patients"].isna().all())
+    )
+    if no_denominator:
+        typer.secho(
+            "\nestimated_affected_patients is n/a: policy.adult_population is null "
+            "in config.yaml. Source the adult denominator from DOSM; no guessed "
+            "denominator is substituted.",
+            fg=typer.colors.YELLOW,
+        )
+
+    if not stability.empty:
+        top_k = int(stability.iloc[0]["k"])
+        scenarios = int(stability.iloc[0]["n_scenarios"])
+        typer.echo(
+            f"\nRANK STABILITY under +/-"
+            f"{100 * float(cfg.get('policy.weight_perturbation')):.0f}% on every "
+            f"severity weight ({scenarios} {stability.attrs.get('method', '')} "
+            f"scenarios)"
+        )
+        typer.echo(
+            f"{'DRUG':<16}{'GENE':<10}{'BASE':>6}{'BEST':>6}{'WORST':>7}"
+            f"{'TOP-' + str(top_k):>9}"
+        )
+        for row in stability.to_dict("records"):
+            typer.echo(
+                f"{row['drug']:<16}{row['gene']:<10}{int(row['baseline_rank']):>6}"
+                f"{int(row['best_rank']):>6}{int(row['worst_rank']):>7}"
+                f"{100 * float(row['top_k_stability']):>8.0f}%"
+            )
+
+    typer.echo(f"\nIndex:     {cfg.path('tables') / 'priority_index.csv'}")
+    typer.echo(f"Stability: {cfg.path('tables') / 'priority_rank_stability.csv'}")
+    typer.echo(f"Chart:     {chart}")
+    typer.secho(f"policy: OK in {elapsed / 1000:.2f}s", fg=typer.colors.GREEN, bold=True)
 
 
 @app.command(name="all")

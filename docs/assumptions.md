@@ -491,4 +491,133 @@ because the alternative was to drop the feature the build prompt specifies.
 
 ---
 
-*Assumptions for Phases 6-10 are appended to this file as those phases land.*
+## Phase 6 — the National Screening Priority Index
+
+### A6.1 The index multiplies three different kinds of quantity
+
+`Priority Index = P_MY x W_sev x Prev_MY` combines a **measurement**
+(`P_MY`, with a bootstrap interval), a **judgement** (`W_sev`, with no interval
+at all) and a **published statistic** (`Prev_MY`). The product has no single
+interpretable unit, which is why both the raw index and the 0-100 score are
+published along with all three factors: a reader can always re-derive the score
+from its parts, and a test does exactly that.
+
+The confidence interval on the index propagates **only** `P_MY`'s bootstrap. The
+severity weight contributes no interval — it is a curated opinion, and
+`sensitivity_analysis` is its uncertainty analysis — and the prevalence is taken
+at its published point value. The interval is therefore narrower than the true
+uncertainty, and is labelled in the chart as propagating `P_MY` only.
+
+### A6.2 Therapeutic indication and disease prevalence are different vocabularies
+
+`seed_gene_drug_pairs.csv` records why a drug is prescribed ("antiplatelet
+therapy after acute coronary syndrome or PCI"); the NCD prevalence table records
+diseases ("ischaemic heart disease"). The mapping between them lives in
+`policy.indication_prevalence` and is a clinical judgement, not a join key.
+
+Where the treated population is really a **union** of conditions — warfarin's
+"atrial fibrillation or venous thromboembolism", carbamazepine's "epilepsy and
+neuropathic pain" — only the primary condition's prevalence is used. The
+alternatives are recorded in `prevalence_note` and the index is a documented
+**lower bound**. Combining them as a probabilistic union would have been
+defensible arithmetic on an undefensible premise: the two patient groups
+overlap by an unknown amount, and inflating a funding priority on a guessed
+overlap is the worse error.
+
+### A6.3 Equal ethnic shares are never assumed, and the stage refuses without them
+
+`resolve_population_shares` consults `cohorts.population_shares`, then the
+`population_shares` warehouse table, then **raises**, naming the config key and
+the DOSM page. There is no equal-shares fallback anywhere in this module.
+
+This is stricter than Phase 5's `af_malaysia` (A5.2), deliberately. There, equal
+weighting degrades a feature whose content is a *difference* that survives any
+weighting. Here it would mis-weight a number meant to direct public money:
+Malaysia's distribution is roughly 58 / 23 / 7 per cent, so equal thirds would
+overstate the Indian contribution more than threefold.
+
+The national interval is combined **comonotonically** — the share-weighted sum
+of the cohort bounds, not a root-sum-of-squares. The three cohorts' autosomal
+frequencies are imputed from the *same* continental proxies (gnomAD EAS for
+Malay and Chinese, SAS for Indian), so their sampling errors are strongly
+correlated and an independence assumption would understate the national
+interval.
+
+### A6.4 The estimated patient count is NaN until a denominator is sourced
+
+`estimated_affected_patients = P_MY x Prev_MY x adult_population` is the number
+a hospital administrator actually wants, and it is the one this project most
+refuses to invent. `policy.adult_population` is null, so the column is `NaN`,
+`mypgx policy` prints the reason in yellow, and the null denominator is recorded
+in the run manifest. The nearest available figure — the sum of
+`population_shares.population_count` — is the **total** population, while the
+prevalence rows are banded `adults_18plus`; multiplying one by the other would
+overstate the count by the child population, silently.
+
+A published national prevalence is preferred over a share-weighted
+reconstruction from the three ethnic rows, because the published figure is age-
+and sex-standardised over the real population and a weighted mean of ethnic rows
+is not. `prevalence_basis` records which was used.
+
+### A6.5 A pair is scored only when all three inputs exist
+
+In the committed sample set 7 of 20 pairs are scored and 13 are reported in
+`priority_index_missing_prevalence.csv` with a `reason`. All 13 fail for the same
+reason — they are not in `seed_gene_drug_pairs.csv`, so no clinical harm
+category has been curated for them, so they have no severity weight. The
+prevalence gap the build prompt anticipated does not bind on this dataset; the
+curation gap does, and the companion table says so pair by pair rather than
+presenting a shorter table as if it were complete.
+
+Note what is *not* done: no pair is assigned a default severity ("assume
+moderate") or a default prevalence ("assume 1%"). Either would put a fabricated
+number into a funding recommendation.
+
+### A6.6 Min-max normalisation puts the lowest-ranked pair at exactly 0
+
+That is a property of the transform, not a claim that the pair carries no risk —
+its raw index is published in the adjacent column, which is why both are in the
+table. When every pair ties on the raw index the range is zero and min-max is
+undefined; all rows then take 100, because they are jointly top-ranked and
+assigning 0 would read as "no priority" for pairs tied for first.
+
+### A6.7 Rank stability is exhaustive, not sampled
+
+`sensitivity_analysis` enumerates **every corner** of the weight box — each of
+the six severity weights at either -25% or +25%, giving 2^6 = 64 scenarios — and
+re-ranks under each. The corners are where a rank flip is most likely, and
+enumerating them makes the stability figure *exact* rather than a Monte Carlo
+estimate, with no seed involved. Above
+`policy.max_sensitivity_scenarios` the space is sampled instead, and the output
+records which method was used.
+
+Only the severity weights are perturbed. The frequencies carry their own
+bootstrap interval, already published per row.
+
+Result on the sample set: **all five top-ranked pairs hold the top 5 in all 64
+scenarios**, and no pair's rank moves by more than two places. The ranking is
+therefore a property of the frequencies and prevalences rather than of the
+curator's severity judgement — which is the claim the whole exercise exists to
+support or refute.
+
+### A6.8 Prevalence can outrank severity, and that is the intended behaviour
+
+On the sample data simvastatin-SLCO1B1 ranks first with the *second-lowest*
+severity weight (3.5), while carbamazepine-HLA-B — the highest-severity pair at
+5.0, and the one regional screening advisories were written for — ranks sixth.
+The reason is prevalence: synthetic hypercholesterolaemia sits at 38.2% of
+adults against epilepsy's 0.8%, a factor of 48 that a 1.4-fold severity
+difference cannot offset.
+
+This is what a *population-level* prioritisation index is for, and it is also
+its sharpest limitation. The index answers "where does a screening ringgit buy
+the most expected benefit across the population", not "which single
+prescription is most dangerous to the patient in front of me". A clinical
+decision support tool would rank these in the opposite order, and should. Both
+numbers are published so the distinction cannot be lost: `severity_weight` and
+`severity_category` sit beside the index in every row and in the chart's hover
+text.
+
+---
+
+*Assumptions for Phases 7-10 are appended to this file as those phases land.*
